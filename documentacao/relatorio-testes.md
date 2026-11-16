@@ -86,7 +86,7 @@ Preencher em `validacao/metricas-desempenho.csv`, seguindo `validacao/plano-test
 | Fonte SDF única para todos os textos 3D | — | 1 textura de 1024 × 512 compartilhada | Medidor: 1 textura na cena |
 | Mídias carregadas só a pedido (áudio sem `src` no HTML, vídeo com `preload="none"`) | — | Nada é baixado antes do clique | DevTools > Network |
 | Fontes da interface hospedadas no projeto; DejaVu recortada em WOFF2 | — | 20 KB por peso da DejaVu | Tamanho dos arquivos |
-| Geometrias iguais reaproveitadas | — | O A-Frame já guarda em cache geometrias com os mesmos parâmetros (mixins de porta, placa, pedestal) | Documentação do A-Frame |
+| Geometrias iguais reaproveitadas | — | O A-Frame guarda em cache geometrias com os mesmos parâmetros (mixins de porta, placa, pedestal) | Código-fonte do A-Frame (`src/systems/geometry.js`) |
 
 ### Otimizações previstas para quando os ativos chegarem
 
