@@ -38,6 +38,20 @@
 </head>
 <body>
 
+  <!-- Barra superior: onde estou e controles da visita.
+       Vem antes da cena para ser o primeiro grupo do Tab. -->
+  <header id="barra" class="barra" hidden>
+    <p class="barra-local" aria-live="polite">Você está em <strong id="local-atual">Átrio</strong></p>
+    <nav class="barra-acoes" aria-label="Controles da visita">
+      <button id="btn-voltar-atrio" type="button" hidden>Voltar ao Átrio</button>
+      <button id="btn-mapa" type="button" aria-keyshortcuts="M">Mapa <kbd aria-hidden="true">M</kbd></button>
+      <button id="btn-catalogo" type="button" aria-keyshortcuts="C">Catálogo <kbd aria-hidden="true">C</kbd></button>
+      <button id="btn-ajuda" type="button" aria-keyshortcuts="H">Ajuda <kbd aria-hidden="true">H</kbd></button>
+      <button id="btn-pausar" type="button" aria-keyshortcuts="P">Pausar <kbd aria-hidden="true">P</kbd></button>
+      <button id="btn-encerrar" type="button">Encerrar visita</button>
+    </nav>
+  </header>
+
   <!-- =================================================================
        CENA 3D
        Cada sala é uma entidade com o componente "sala-museu".
@@ -399,18 +413,6 @@
     <p><button id="btn-carregamento-catalogo" type="button" hidden>Abrir o catálogo</button></p>
   </div>
 
-  <!-- Barra superior: onde estou e controles da visita -->
-  <header id="barra" class="barra" hidden>
-    <p class="barra-local" aria-live="polite">Você está em <strong id="local-atual">Átrio</strong></p>
-    <nav class="barra-acoes" aria-label="Controles da visita">
-      <button id="btn-voltar-atrio" type="button" hidden>Voltar ao Átrio</button>
-      <button id="btn-mapa" type="button" aria-keyshortcuts="M">Mapa <kbd aria-hidden="true">M</kbd></button>
-      <button id="btn-catalogo" type="button" aria-keyshortcuts="C">Catálogo <kbd aria-hidden="true">C</kbd></button>
-      <button id="btn-ajuda" type="button" aria-keyshortcuts="H">Ajuda <kbd aria-hidden="true">H</kbd></button>
-      <button id="btn-pausar" type="button" aria-keyshortcuts="P">Pausar <kbd aria-hidden="true">P</kbd></button>
-      <button id="btn-encerrar" type="button">Encerrar visita</button>
-    </nav>
-  </header>
 
   <!-- Dica ao passar o cursor sobre um ponto ou uma porta -->
   <p id="dica" class="dica" aria-live="polite"></p>
