@@ -6,14 +6,18 @@
 
 | Arquivo | Uso | Licença |
 |---|---|---|
-| `lora-variavel.woff2` | Títulos da interface HTML | SIL Open Font License 1.1 |
-| `dejavu-sans.woff2`, `dejavu-sans-negrito.woff2` | Texto da interface HTML | Licença DejaVu (derivada da Bitstream Vera, livre) |
+| `Lora-Variable.ttf` | Títulos da interface HTML | SIL Open Font License 1.1 (`LICENCA-Lora-OFL.txt`) |
+| `dejavu-sans.woff2`, `dejavu-sans-negrito.woff2` | Texto da interface HTML | Licença Bitstream Vera / DejaVu (`LICENCA-DejaVu.txt`) |
 | `dejavu-sans-sdf.json` + `.png` | Textos dentro da cena 3D, com acentos | Mesma da DejaVu Sans |
 | `gerar-fonte-sdf.py` | Script que gera a fonte SDF acima | Código do projeto |
 
-Os arquivos WOFF2 são recortes (subsets) só com os caracteres do português,
-para carregar mais rápido. Detalhes em `curadoria/registro-ativos.md`.
+Por que a Lora vai sem modificação (TTF original) e a DejaVu vai recortada (WOFF2):
+a OFL da Lora reserva o nome "Lora" e versões modificadas (inclusive recortes) precisariam
+de outro nome. Já a licença da DejaVu só exige novo nome se ele contiver "Bitstream" ou "Vera",
+então os recortes WOFF2 com só os caracteres do português são permitidos.
+
+Detalhes em `curadoria/registro-ativos.md`.
 
 ## icones/
 
-TODO: ícones SVG da interface, se a curadoria quiser substituir os rótulos de texto dos botões.
+TODO: ícones SVG da interface, se a curadoria quiser complementar os rótulos de texto dos botões.

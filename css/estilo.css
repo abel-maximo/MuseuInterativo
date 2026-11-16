@@ -22,7 +22,7 @@
 /* ------------------------------ Fontes ------------------------------ */
 @font-face {
   font-family: 'Lora';
-  src: url('../assets/interface/fontes/lora-variavel.woff2') format('woff2');
+  src: url('../assets/interface/fontes/Lora-Variable.ttf') format('truetype');
   font-weight: 400 700;
   font-display: swap;
 }
