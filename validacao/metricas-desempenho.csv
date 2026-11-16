@@ -1,0 +1,5 @@
+data,ambiente,navegador,sala,fps_parado,fps_andando,draw_calls,triangulos,texturas,carregamento_ms,observacao
+2026-11-16,headless SwiftShader (CPU),Chromium,atrio,,,52,3108,1,381,FPS nao representativo em renderizacao por CPU
+2026-11-16,headless SwiftShader (CPU),Chromium,arquitetura,,,49,4674,1,381,FPS nao representativo em renderizacao por CPU
+2026-11-16,headless SwiftShader (CPU),Chromium,objetos,,,41,3478,1,381,FPS nao representativo em renderizacao por CPU
+2026-11-16,headless SwiftShader (CPU),Chromium,praticas,,,20,3386,1,381,FPS nao representativo em renderizacao por CPU
