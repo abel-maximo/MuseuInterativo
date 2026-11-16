@@ -6,6 +6,10 @@
   <title>Museu Virtual Imersivo</title>
   <meta name="description" content="Visita virtual a um museu sobre patrimônio histórico e cultural brasileiro." />
 
+  <!-- Fontes da interface (hospedadas no projeto, sem serviços externos) -->
+  <link rel="preload" href="assets/interface/fontes/lora-variavel.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/estilo.css" />
+
   <!-- Biblioteca A-Frame 1.7.0 (WebXR) -->
   <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 
@@ -23,6 +27,14 @@
   <script src="js/componentes/porta-sala.js"></script>
   <script src="js/componentes/gatilho-audio.js"></script>
   <script src="js/componentes/controle-navegacao.js"></script>
+  <script src="js/componentes/controle-maos.js"></script>
+  <script src="js/componentes/ficha-vr.js"></script>
+  <script src="js/componentes/medidor-desempenho.js"></script>
+
+  <!-- Interface HTML (fichas, catálogo, telas e atalhos) -->
+  <script src="js/interface/fichas.js"></script>
+  <script src="js/interface/catalogo.js"></script>
+  <script src="js/interface/interface.js"></script>
 </head>
 <body>
 
@@ -31,7 +43,8 @@
        Cada sala é uma entidade com o componente "sala-museu".
        As salas ficam afastadas no mundo e só a sala atual aparece.
        ================================================================= -->
-  <a-scene background="color: #d9d3c7" renderer="antialias: true">
+  <a-scene background="color: #d9d3c7" renderer="antialias: true"
+           loading-screen="enabled: false" medidor-desempenho>
 
     <a-assets>
       <!-- Mixins: "receitas" de aparência reutilizadas em vários objetos -->
@@ -349,7 +362,7 @@
     <!-- ===================== VISITANTE (rig + câmera) ===================== -->
     <!-- O rig é movido no teletransporte; a câmera anda com WASD/setas
          (só no plano do chão) e gira com o mouse (arrastar). -->
-    <a-entity id="visitante" position="0 0 1">
+    <a-entity id="visitante" position="0 0 1" controle-maos>
       <a-entity id="camera" camera position="0 1.6 0"
                 look-controls="pointerLockEnabled: false; magicWindowTrackingEnabled: false"
                 wasd-controls="acceleration: 25; fly: false"
@@ -359,6 +372,191 @@
       </a-entity>
     </a-entity>
 
+    <!-- Ficha em 3D, usada só dentro do óculos (no navegador a ficha é HTML) -->
+    <a-entity id="ficha-vr" ficha-vr></a-entity>
+
   </a-scene>
+
+
+  <!-- =================================================================
+       INTERFACE HTML (fora do canvas)
+       Mapa, catálogo, fichas e controles ficam em HTML comum, o que
+       garante leitor de tela, teclado e contraste (AP1, seção 10).
+       ================================================================= -->
+
+  <p class="so-leitor">
+    A visita 3D é visual. O catálogo, no botão Catálogo ou na tecla C, tem todo o conteúdo em texto.
+  </p>
+  <p id="anuncio" class="so-leitor" aria-live="assertive"></p>
+
+  <!-- Carregamento (RF10) -->
+  <div id="carregamento" class="carregamento" role="status">
+    <p class="carregamento-texto">Preparando o museu</p>
+    <div class="carregamento-barra" aria-hidden="true"></div>
+    <p id="carregamento-alerta" class="carregamento-alerta" hidden>
+      O 3D está demorando mais que o normal. Você pode esperar ou ler o mesmo conteúdo no catálogo.
+    </p>
+    <p><button id="btn-carregamento-catalogo" type="button" hidden>Abrir o catálogo</button></p>
+  </div>
+
+  <!-- Barra superior: onde estou e controles da visita -->
+  <header id="barra" class="barra" hidden>
+    <p class="barra-local" aria-live="polite">Você está em <strong id="local-atual">Átrio</strong></p>
+    <nav class="barra-acoes" aria-label="Controles da visita">
+      <button id="btn-voltar-atrio" type="button" hidden>Voltar ao Átrio</button>
+      <button id="btn-mapa" type="button" aria-keyshortcuts="M">Mapa <kbd aria-hidden="true">M</kbd></button>
+      <button id="btn-catalogo" type="button" aria-keyshortcuts="C">Catálogo <kbd aria-hidden="true">C</kbd></button>
+      <button id="btn-ajuda" type="button" aria-keyshortcuts="H">Ajuda <kbd aria-hidden="true">H</kbd></button>
+      <button id="btn-pausar" type="button" aria-keyshortcuts="P">Pausar <kbd aria-hidden="true">P</kbd></button>
+      <button id="btn-encerrar" type="button">Encerrar visita</button>
+    </nav>
+  </header>
+
+  <!-- Dica ao passar o cursor sobre um ponto ou uma porta -->
+  <p id="dica" class="dica" aria-live="polite"></p>
+
+  <!-- Cortina escura da troca de sala -->
+  <div id="transicao" class="transicao" aria-hidden="true"></div>
+
+
+  <!-- ENTRADA (cena 1 do storyboard) -->
+  <dialog id="tela-entrada" class="tela-entrada" aria-labelledby="entrada-titulo">
+    <div class="entrada">
+      <h1 id="entrada-titulo">Museu Virtual Imersivo</h1>
+      <p class="entrada-sub">Patrimônio Histórico e Cultural</p>
+      <p>
+        Uma visita a quatro ambientes: o átrio de entrada e as salas de arquitetura,
+        de objetos e memória e de lugar e práticas culturais. Escolha como prefere visitar.
+      </p>
+      <p id="entrada-aviso" class="carregamento-alerta" role="alert" hidden></p>
+
+      <div class="entrada-acoes">
+        <button id="btn-visita-3d" class="botao-principal" type="button">Começar a visita 3D</button>
+        <button id="btn-entrada-catalogo" type="button">Ler o catálogo em texto</button>
+      </div>
+
+      <fieldset class="preferencias">
+        <legend>Preferências</legend>
+        <label>
+          <input type="checkbox" id="pref-troca-instantanea" />
+          <span>Trocar de sala sem animação
+            <small>As portas não abrem e a tela não escurece. Indicado para quem sente desconforto com movimento.</small></span>
+        </label>
+        <label>
+          <input type="checkbox" id="pref-som" />
+          <span>Som curto ao selecionar
+            <small>Confirma o clique em pontos e portas.</small></span>
+        </label>
+        <label>
+          <input type="checkbox" id="pref-texto-maior" />
+          <span>Texto maior na interface</span>
+        </label>
+      </fieldset>
+      <p class="nota-privacidade">
+        Nada é gravado: o museu não pede cadastro e as preferências valem só enquanto esta página estiver aberta.
+      </p>
+    </div>
+  </dialog>
+
+
+  <!-- AJUDA / ORIENTAÇÃO (cena 2 do storyboard) -->
+  <dialog id="ajuda" aria-labelledby="ajuda-titulo">
+    <div class="janela">
+      <h2 id="ajuda-titulo">Como visitar</h2>
+      <dl class="teclas">
+        <dt>Andar</dt>             <dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou as setas</dd>
+        <dt>Olhar em volta</dt>    <dd>Arraste o mouse com o botão principal, ou use <kbd>Q</kbd> e <kbd>E</kbd></dd>
+        <dt>Ver uma peça</dt>      <dd>Clique no marcador laranja com o nome da peça</dd>
+        <dt>Entrar em uma sala</dt><dd>Clique na porta, no mapa da parede ou no botão Mapa</dd>
+        <dt>Mapa</dt>              <dd><kbd>M</kbd></dd>
+        <dt>Catálogo em texto</dt> <dd><kbd>C</kbd></dd>
+        <dt>Esta ajuda</dt>        <dd><kbd>H</kbd></dd>
+        <dt>Pausar</dt>            <dd><kbd>P</kbd></dd>
+        <dt>Fechar uma janela</dt> <dd><kbd>Esc</kbd></dd>
+      </dl>
+      <p>Na sala de lugar e práticas culturais você fica parado no centro e só gira a vista.</p>
+      <div class="janela-acoes">
+        <button class="botao-principal" type="button" data-fechar>Entendi</button>
+      </div>
+    </div>
+  </dialog>
+
+
+  <!-- MAPA DE DESTINOS (transições T02 e T03) -->
+  <dialog id="mapa" aria-labelledby="mapa-titulo">
+    <div class="janela">
+      <h2 id="mapa-titulo">Mapa do museu</h2>
+      <ol id="mapa-lista" class="mapa-lista"></ol>
+      <div class="janela-acoes">
+        <button type="button" data-fechar>Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+
+  <!-- FICHA DO PONTO DE INTERESSE (transição T04) -->
+  <dialog id="ficha" class="ficha" aria-labelledby="ficha-titulo">
+    <div class="ficha-topo">
+      <button type="button" data-fechar>Fechar <kbd aria-hidden="true">Esc</kbd></button>
+    </div>
+    <div id="ficha-conteudo"></div>
+  </dialog>
+
+
+  <!-- CATÁLOGO TEXTUAL (RF07, transição T05) -->
+  <dialog id="catalogo" class="catalogo" aria-labelledby="catalogo-titulo">
+    <div class="catalogo-topo">
+      <h2 id="catalogo-titulo">Catálogo do museu</h2>
+      <button id="btn-catalogo-voltar" class="botao-principal" type="button">Voltar à visita 3D</button>
+    </div>
+    <div class="catalogo-corpo">
+      <nav class="catalogo-indice" aria-labelledby="catalogo-indice-titulo">
+        <h3 id="catalogo-indice-titulo">Salas</h3>
+        <ol id="catalogo-indice-lista"></ol>
+      </nav>
+      <div>
+        <p class="catalogo-intro">
+          Todo o conteúdo da visita 3D, em texto. Cada ponto traz contexto, fonte, crédito,
+          licença e se a peça é original ou réplica.
+        </p>
+        <div id="catalogo-salas"></div>
+      </div>
+    </div>
+  </dialog>
+
+
+  <!-- PAUSA (RF11) -->
+  <dialog id="pausa" aria-labelledby="pausa-titulo">
+    <div class="janela">
+      <h2 id="pausa-titulo">Visita pausada</h2>
+      <p>O áudio parou e nada se move. Continue quando quiser.</p>
+      <div class="janela-acoes">
+        <button class="botao-principal" type="button" data-fechar>Continuar a visita</button>
+      </div>
+    </div>
+  </dialog>
+
+
+  <!-- ENCERRAMENTO (cena 8 do storyboard, transição T06) -->
+  <dialog id="encerramento" aria-labelledby="encerramento-titulo">
+    <div class="janela">
+      <h2 id="encerramento-titulo">Obrigado pela visita</h2>
+      <p>Quer voltar a alguma sala antes de sair?</p>
+      <ol id="encerramento-mapa" class="mapa-lista"></ol>
+
+      <section class="creditos" aria-labelledby="creditos-titulo">
+        <h3 id="creditos-titulo">Créditos</h3>
+        <p>Projeto e desenvolvimento: Abel Maximo da Silva.</p>
+        <p>Disciplina Aplicações e Experiências Imersivas, prof. Mykael Deolindo, 2026/2.</p>
+        <p>Feito com A-Frame 1.7.0 (licença MIT). Fontes Lora (SIL OFL 1.1) e DejaVu Sans.</p>
+        <p>Fontes, autorias e licenças do acervo: a definir pela curadoria.</p>
+      </section>
+
+      <div class="janela-acoes">
+        <button id="btn-recomecar" class="botao-principal" type="button">Voltar ao início</button>
+      </div>
+    </div>
+  </dialog>
+
 </body>
 </html>
