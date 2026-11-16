@@ -57,6 +57,7 @@ AFRAME.registerComponent('ponto-interesse', {
     this.anel.setAttribute('radius-inner', d.raio * 1.35);
     this.anel.setAttribute('radius-outer', d.raio * 1.55);
     this.anel.setAttribute('segments-theta', 32);
+    this.anel.setAttribute('segments-phi', 1);   // anel plano: 1 faixa basta (o padrão 10 gera 10x mais triângulos)
     this.anel.setAttribute('material',
       'color: ' + d.cor + '; opacity: 0.75; transparent: true; side: double; shader: flat');
     this.anel.classList.add('clicavel');
