@@ -5,7 +5,7 @@
    erros enquanto os arquivos de áudio não existem.
 
    Uso: <a-sound gatilho-audio="poi: P02; tipo: narracao" autoplay="false"></a-sound>
-   TODO: os caminhos esperados (assets/audio/pXX-narracao.mp3) estão em js/dados/acervo.js. */
+   TODO: placeholder; nenhum arquivo de áudio é usado nesta versão. */
 
 AFRAME.registerComponent('gatilho-audio', {
   schema: {

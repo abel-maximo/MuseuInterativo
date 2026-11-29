@@ -7,9 +7,7 @@
    <a-entity obra-quadro="largura: 1.2; altura: 0.9; motivo: faixas;
                           legenda: Obra ilustrativa" position="..."></a-entity>
 
-   motivo: liso | faixas | blocos | paisagem
-   TODO: para usar uma imagem real, declarar <img> em a-assets e trocar o
-   material da tela por src: #id-da-imagem. */
+   motivo: liso | faixas | blocos | paisagem */
 
 AFRAME.registerComponent('obra-quadro', {
   schema: {

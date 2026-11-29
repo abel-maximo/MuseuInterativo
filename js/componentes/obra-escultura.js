@@ -6,9 +6,7 @@
    Uso:
    <a-entity obra-escultura="tipo: coluna; cor: #8a9096" position="..."></a-entity>
 
-   tipo: coluna | anel | equilibrio
-   TODO: para usar um modelo real, trocar as primitivas por
-   <a-gltf-model src="#id-do-modelo"> declarado em a-assets. */
+   tipo: coluna | anel | equilibrio */
 
 AFRAME.registerComponent('obra-escultura', {
   schema: {

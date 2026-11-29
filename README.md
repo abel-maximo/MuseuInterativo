@@ -8,16 +8,12 @@ Autoria: **Abel Maximo da Silva**.
 ## Escopo da cena
 
 - Quatro ambientes: A0 Átrio, A1 Arquitetura, A2 Objetos e memória e A3 Lugar e práticas culturais.
-- Nove pontos de interesse (P01 a P09), conforme o mapa da cena da AP1.
-- Acervo e ambientação construídos apenas com primitivas do A-Frame, sem arquivos externos de imagem, modelo, textura ou vídeo.
-- Panorama 360° (P08) representado por esfera com gradiente; vídeo (P09) representado por painel "Vídeo — placeholder".
-- Áudio espacial com `a-sound` posicional, desligado por padrão.
-- Contador de FPS no canto inferior esquerdo, sem meta numérica.
+- Acervo e ambientação construídos apenas com primitivas do A-Frame.
+- Panorama 360° (P08) representado por esfera com gradiente; vídeo (P09) representado por painel "Vídeo".
+- Contador de FPS no canto inferior esquerdo.
 
 ## Controles
 
-| Ação | Como fazer |
-|---|---|
 | Andar | `W` `A` `S` `D` ou setas |
 | Olhar em volta | Arrastar o mouse, ou `Q` e `E` |
 | Abrir a ficha de uma peça | Clicar no marcador amarelo |
@@ -27,7 +23,6 @@ Autoria: **Abel Maximo da Silva**.
 
 ## Execução local
 
-O projeto não tem etapa de build, mas precisa de um servidor local:
 
 ```bash
 python -m http.server 8000
@@ -40,7 +35,6 @@ Acesse `http://localhost:8000` no Chrome, Firefox, Edge ou Safari. O A-Frame é 
 ## Organização em ECS
 
 | Tipo | Nome | Função |
-|---|---|---|
 | Sistema | `estado-visita` | Sala atual, teletransporte, preferências e bloqueio dos controles |
 | Sistema | `audio-museu` | Reprodução de áudio sob demanda, um por vez |
 | Componente | `sala-museu` | Piso, teto e paredes da sala; exibe só a sala atual |
@@ -70,17 +64,12 @@ Entidades, eventos e fluxo de interação: [`documentacao/arquitetura-ecs.md`](d
 │   ├── componentes/
 │   ├── shaders/
 │   └── interface/
-├── assets/
-│   ├── modelos/  texturas/  imagens/  panoramas/
-│   ├── audio/  video/  acessibilidade/
-│   └── interface/fontes/
+├── fontes/                  fonte SDF dos textos 3D (DejaVu Sans)
 └── documentacao/
     ├── arquitetura-ecs.md
     ├── curadoria/registro-ativos.md
     └── validacao/plano-testes.md
 ```
-
-As pastas de mídia em `assets/` estão vazias nesta etapa. Os pontos onde os ativos futuros entram estão marcados com `TODO` no código (`grep -rn TODO index.html js/`). Antes de adicionar um ativo, registre fonte e licença em [`documentacao/curadoria/registro-ativos.md`](documentacao/curadoria/registro-ativos.md) (RNF06).
 
 ## Referências
 

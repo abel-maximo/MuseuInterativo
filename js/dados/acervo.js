@@ -2,8 +2,8 @@
    Fonte única de dados: a cena 3D, as fichas e o catálogo leem deste arquivo,
    o que garante o mesmo conteúdo nos dois modos de visita (RF07).
    Nenhum conteúdo histórico foi inventado: campos "A definir" serão preenchidos
-   pela curadoria com fonte verificada. Toda mídia fica com disponivel: false
-   até o arquivo ser adicionado e registrado em documentacao/curadoria/registro-ativos.md.
+   pela curadoria com fonte verificada. Áudio e vídeo são placeholders
+   (disponivel: false): a experiência usa apenas recursos do A-Frame.
    Códigos A0–A3 e P01–P09 seguem o mapa da cena da AP1. */
 
 var MUSEU = window.MUSEU = window.MUSEU || {};
@@ -51,9 +51,9 @@ MUSEU.salas = {
 /* Ordem das salas no mapa e no catálogo */
 MUSEU.ordemSalas = ['atrio', 'arquitetura', 'objetos', 'praticas'];
 
-/* Mídia prevista, ainda não adicionada ao projeto. */
-function midiaPendente (arquivo) {
-  return { arquivo: arquivo, disponivel: false };
+/* Mídia em placeholder: nenhum arquivo é usado nesta versão. */
+function midiaPendente () {
+  return { arquivo: null, disponivel: false };
 }
 
 /* rotulo: nome curto exibido acima do marcador na cena.
@@ -71,7 +71,7 @@ MUSEU.pois = [
     licenca: 'A definir',
     autenticidade: 'Não se aplica (texto de apresentação).',
     imagem: { src: null, alt: '' },
-    midia: { narracao: midiaPendente('assets/audio/p01-narracao.mp3') }
+    midia: { narracao: midiaPendente() }
   },
   {
     id: 'P02',
@@ -85,7 +85,7 @@ MUSEU.pois = [
     licenca: 'A definir',
     autenticidade: 'Representação provisória em primitivas geométricas; não é a peça real.',
     imagem: { src: null, alt: 'Maquete do bem arquitetônico (descrição a definir).' },
-    midia: { narracao: midiaPendente('assets/audio/p02-narracao.mp3') }
+    midia: { narracao: midiaPendente() }
   },
   {
     id: 'P03',
@@ -99,7 +99,7 @@ MUSEU.pois = [
     licenca: 'A definir',
     autenticidade: 'Representação provisória em primitivas; a imagem documental será definida pela curadoria.',
     imagem: { src: null, alt: 'Imagem documental (descrição a definir).' },
-    midia: { narracao: midiaPendente('assets/audio/p03-narracao.mp3') }
+    midia: { narracao: midiaPendente() }
   },
   {
     id: 'P04',
@@ -113,7 +113,7 @@ MUSEU.pois = [
     licenca: 'A definir',
     autenticidade: 'Não se aplica (painel informativo).',
     imagem: { src: null, alt: '' },
-    midia: { narracao: midiaPendente('assets/audio/p04-narracao.mp3') }
+    midia: { narracao: midiaPendente() }
   },
   {
     id: 'P05',
@@ -127,7 +127,7 @@ MUSEU.pois = [
     licenca: 'A definir',
     autenticidade: 'Representação provisória em primitivas geométricas; não é a peça real.',
     imagem: { src: null, alt: 'Utensílio (descrição a definir).' },
-    midia: { narracao: midiaPendente('assets/audio/p05-narracao.mp3') }
+    midia: { narracao: midiaPendente() }
   },
   {
     id: 'P06',
@@ -141,7 +141,7 @@ MUSEU.pois = [
     licenca: 'A definir',
     autenticidade: 'Representação provisória em primitivas geométricas; não é a peça real.',
     imagem: { src: null, alt: 'Ferramenta (descrição a definir).' },
-    midia: { narracao: midiaPendente('assets/audio/p06-narracao.mp3') }
+    midia: { narracao: midiaPendente() }
   },
   {
     id: 'P07',
@@ -155,7 +155,7 @@ MUSEU.pois = [
     licenca: 'A definir',
     autenticidade: 'Não se aplica (painel informativo).',
     imagem: { src: null, alt: '' },
-    midia: { narracao: midiaPendente('assets/audio/p07-narracao.mp3') }
+    midia: { narracao: midiaPendente() }
   },
   {
     id: 'P08',
@@ -170,8 +170,8 @@ MUSEU.pois = [
     autenticidade: 'Representação provisória (céu em gradiente); a fotografia 360° será definida pela curadoria.',
     imagem: { src: null, alt: 'Panorama 360° do lugar (descrição a definir).' },
     midia: {
-      narracao: midiaPendente('assets/audio/p08-narracao.mp3'),
-      audiodescricao: midiaPendente('assets/acessibilidade/p08-audiodescricao.mp3')
+      narracao: midiaPendente(),
+      audiodescricao: midiaPendente()
     }
   },
   {
@@ -187,8 +187,8 @@ MUSEU.pois = [
     autenticidade: 'Registro audiovisual. Detalhes a definir.',
     imagem: { src: null, alt: '' },
     midia: {
-      video: { arquivo: 'assets/video/p09-documental.mp4', legendas: 'assets/video/p09-legendas.vtt', disponivel: false },
-      audiodescricao: midiaPendente('assets/acessibilidade/p09-audiodescricao.mp3'),
+      video: { arquivo: null, legendas: null, disponivel: false },
+      audiodescricao: midiaPendente(),
       transcricao: { texto: 'Transcrição a definir junto com o vídeo.', disponivel: false }
     }
   }

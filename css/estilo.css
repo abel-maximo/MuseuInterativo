@@ -11,20 +11,6 @@
    cinza #4d5359 sobre papel #fafaf7 ........... 7,45:1
    azul #1f4e79 sobre papel #fafaf7 ............ 8,28:1 */
 
-/* Fontes */
-@font-face {
-  font-family: 'DejaVu Sans';
-  src: url('../assets/interface/fontes/dejavu-sans.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'DejaVu Sans';
-  src: url('../assets/interface/fontes/dejavu-sans-negrito.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-}
-
 /* Tokens */
 :root {
   --grafite: #1e2124;
@@ -40,8 +26,8 @@
   --cinza-escuro: #4d5359;
   --azul: #1f4e79;
 
-  --fonte-titulo: 'DejaVu Sans', Verdana, 'Segoe UI', sans-serif;
-  --fonte-texto: 'DejaVu Sans', Verdana, 'Segoe UI', sans-serif;
+  --fonte-titulo: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fonte-texto: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   --raio: 2px;
   --sombra: 0 12px 32px rgba(0, 0, 0, 0.4);
@@ -346,6 +332,18 @@ kbd {
 .creditos { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(138, 144, 150, 0.45); font-size: 0.9rem; color: var(--cinza); }
 .creditos h3 { margin: 0 0 0.5rem; font-family: var(--fonte-titulo); font-size: 1.05rem; color: var(--branco); }
 .creditos p { margin: 0 0 0.35rem; }
+
+/* Contador de FPS (componente medidor-desempenho) */
+.medidor {
+  position: fixed; left: 0.75rem; bottom: 0.75rem; z-index: 11;
+  margin: 0; padding: 0.3rem 0.6rem;
+  background: rgba(30, 33, 36, 0.85);
+  border: 1px solid var(--aco); border-radius: var(--raio);
+  color: var(--branco);
+  font: 700 0.85rem/1.4 var(--fonte-texto);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
 
 /* Telas estreitas */
 @media (max-width: 720px) {
