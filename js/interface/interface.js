@@ -1,14 +1,7 @@
-/* =====================================================================
-   INTERFACE: telas, barra de controles e atalhos de teclado
-   ---------------------------------------------------------------------
-   Liga o HTML (fora do canvas) à cena 3D:
-   - carregamento e falhas (RF10);
-   - tela de entrada com escolha do modo e preferências (cena 1, T01);
-   - orientação/ajuda, mapa de destinos, pausa e encerramento (RF11, T02, T03, T06);
-   - barra superior com "Você está em" e "Voltar ao Átrio";
-   - atalhos: M mapa, C catálogo, H ajuda, P pausa, Esc fecha janelas;
-   - dica ao passar o cursor sobre pontos e portas.
-   ===================================================================== */
+/* Interface: telas, barra de controles e atalhos
+   Liga o HTML fora do canvas à cena 3D: carregamento e falhas (RF10),
+   entrada e preferências (T01), ajuda, mapa, pausa e encerramento
+   (RF11, T02, T03, T06), barra superior e atalhos M, C, H, P e Esc. */
 
 var MUSEU = window.MUSEU = window.MUSEU || {};
 MUSEU.interface = MUSEU.interface || {};
@@ -27,7 +20,7 @@ MUSEU.interface = MUSEU.interface || {};
     setTimeout(function () { regiao.textContent = texto; }, 50);
   }
 
-  /* ------------------------- Diálogos ------------------------- */
+  /* Diálogos */
   // Abre um <dialog> como janela modal e devolve o foco a quem a abriu.
   MUSEU.interface.abrirDialogo = function (janela) {
     if (janela.open) { return; }
@@ -53,13 +46,13 @@ MUSEU.interface = MUSEU.interface || {};
     document.querySelectorAll('dialog[open]').forEach(function (janela) { janela.close(); });
   }
 
-  /* ------------------------- Visita ------------------------- */
+  /* Visita */
   function iniciarVisita3D () {
     visitaIniciada = true;
     $('tela-entrada').close();
     $('barra').hidden = false;
     atualizarBloqueio();
-    if (!ajudaJaMostrada) {          // cena 2 do storyboard: orientação
+    if (!ajudaJaMostrada) {
       ajudaJaMostrada = true;
       MUSEU.interface.abrirDialogo($('ajuda'));
     }
@@ -67,7 +60,7 @@ MUSEU.interface = MUSEU.interface || {};
 
   MUSEU.interface.irParaSalaPeloCatalogo = function (salaId) {
     if (!tem3D) {
-      anunciar('A visita 3D não está disponível neste navegador. O catálogo tem o mesmo conteúdo.');
+      anunciar('A visita 3D não está disponível neste navegador. O catálogo apresenta o mesmo conteúdo.');
       return;
     }
     if (!estado) {
@@ -88,7 +81,7 @@ MUSEU.interface = MUSEU.interface || {};
     document.documentElement.classList.toggle('texto-maior', $('pref-texto-maior').checked);
   }
 
-  /* ------------------------- Mapa de destinos ------------------------- */
+  /* Mapa de destinos */
   // Lista as salas; a atual fica marcada como "você está aqui".
   function preencherListaSalas (lista, aoEscolher) {
     lista.textContent = '';
@@ -128,7 +121,7 @@ MUSEU.interface = MUSEU.interface || {};
     MUSEU.interface.abrirDialogo($('mapa'));
   }
 
-  /* ------------------------- Pausa e encerramento ------------------------- */
+  /* Pausa e encerramento */
   function pausar () {
     if (audio) { audio.parar(); }
     cena.pause();
@@ -157,10 +150,10 @@ MUSEU.interface = MUSEU.interface || {};
     atualizarBloqueio();
   }
 
-  /* ------------------------- Atalhos de teclado ------------------------- */
+  /* Atalhos de teclado */
   function aoTeclar (evento) {
     if (!visitaIniciada || evento.ctrlKey || evento.altKey || evento.metaKey) { return; }
-    if (document.querySelector('dialog[open]')) { return; }  // Esc é tratado pelo próprio <dialog>
+    if (document.querySelector('dialog[open]')) { return; }
     var tecla = evento.key.toLowerCase();
     var acoes = {
       m: abrirMapa,
@@ -174,7 +167,7 @@ MUSEU.interface = MUSEU.interface || {};
     }
   }
 
-  /* ------------------------- Barra e dica ------------------------- */
+  /* Barra e dica */
   function aoMudarSala (evento) {
     var salaId = evento.detail.sala;
     $('local-atual').textContent = MUSEU.salas[salaId].nome;
@@ -190,7 +183,7 @@ MUSEU.interface = MUSEU.interface || {};
     });
   }
 
-  /* ------------------------- Carregamento e falhas ------------------------- */
+  /* Carregamento e falhas */
   function webglDisponivel () {
     try {
       var teste = document.createElement('canvas');
@@ -221,14 +214,14 @@ MUSEU.interface = MUSEU.interface || {};
     atualizarBloqueio();
 
     cena.addEventListener('sala-alterada', aoMudarSala);
-    cena.addEventListener('enter-vr', fecharTodas); // no óculos o HTML não aparece
+    cena.addEventListener('enter-vr', fecharTodas);
     ligarDicas();
 
     MUSEU.interface.abrirDialogo($('tela-entrada'));
     $('btn-visita-3d').focus();
   }
 
-  /* ------------------------- Inicialização ------------------------- */
+  /* Inicialização */
   document.addEventListener('DOMContentLoaded', function () {
     cena = document.querySelector('a-scene');
 
@@ -239,12 +232,12 @@ MUSEU.interface = MUSEU.interface || {};
       $('tela-entrada').close();
       MUSEU.interface.abrirCatalogo();
     });
-    $('tela-entrada').addEventListener('cancel', function (e) { e.preventDefault(); }); // Esc não fecha a entrada
+    $('tela-entrada').addEventListener('cancel', function (e) { e.preventDefault(); });
 
     // Catálogo: "Voltar à visita 3D" (ou ao início, sem 3D)
     $('btn-catalogo-voltar').addEventListener('click', function () {
       $('catalogo').close();
-      if (tem3D && !estado) { $('carregamento').hidden = false; return; } // 3D ainda carregando
+      if (tem3D && !estado) { $('carregamento').hidden = false; return; }
       if (!visitaIniciada) {
         if (tem3D) { iniciarVisita3D(); } else { MUSEU.interface.abrirDialogo($('tela-entrada')); }
       }
@@ -278,7 +271,7 @@ MUSEU.interface = MUSEU.interface || {};
 
     // Sem WebGL não há visita 3D, mas o catálogo continua funcionando.
     if (!webglDisponivel()) {
-      mostrarFalha3D('Este navegador não conseguiu abrir a visita 3D (WebGL indisponível). Use o catálogo: ele tem o mesmo conteúdo.');
+      mostrarFalha3D('Este navegador não abriu a visita 3D (WebGL indisponível). Use o catálogo, que apresenta o mesmo conteúdo.');
       return;
     }
 

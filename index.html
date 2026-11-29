@@ -6,24 +6,26 @@
   <title>Museu Virtual Imersivo</title>
   <meta name="description" content="Visita virtual a um museu sobre patrimônio histórico e cultural brasileiro." />
 
-  <!-- Fontes da interface (hospedadas no projeto, sem serviços externos) -->
-  <link rel="preload" href="assets/interface/fontes/Lora-Variable.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="css/estilo.css" />
 
-  <!-- Biblioteca A-Frame 1.7.0 (WebXR) -->
   <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 
-  <!-- Dados do acervo (fonte única para cena, fichas e catálogo) -->
+  <!-- Dados -->
   <script src="js/dados/acervo.js"></script>
 
-  <!-- ECS: sistemas (estado compartilhado) -->
+  <!-- ECS: sistemas -->
   <script src="js/sistemas/estado-visita.js"></script>
   <script src="js/sistemas/audio-museu.js"></script>
 
-  <!-- ECS: componentes (comportamentos reutilizáveis) -->
+  <!-- ECS: shader e componentes -->
+  <script src="js/shaders/ceu-gradiente.js"></script>
   <script src="js/componentes/sala-museu.js"></script>
   <script src="js/componentes/painel-museu.js"></script>
+  <script src="js/componentes/pulsar.js"></script>
   <script src="js/componentes/ponto-interesse.js"></script>
+  <script src="js/componentes/obra-quadro.js"></script>
+  <script src="js/componentes/obra-escultura.js"></script>
   <script src="js/componentes/porta-sala.js"></script>
   <script src="js/componentes/gatilho-audio.js"></script>
   <script src="js/componentes/controle-navegacao.js"></script>
@@ -31,15 +33,14 @@
   <script src="js/componentes/ficha-vr.js"></script>
   <script src="js/componentes/medidor-desempenho.js"></script>
 
-  <!-- Interface HTML (fichas, catálogo, telas e atalhos) -->
+  <!-- Interface HTML -->
   <script src="js/interface/fichas.js"></script>
   <script src="js/interface/catalogo.js"></script>
   <script src="js/interface/interface.js"></script>
 </head>
 <body>
 
-  <!-- Barra superior: onde estou e controles da visita.
-       Vem antes da cena para ser o primeiro grupo do Tab. -->
+  <!-- Barra superior. Vem antes da cena para ser o primeiro grupo na ordem do Tab. -->
   <header id="barra" class="barra" hidden>
     <p class="barra-local" aria-live="polite">Você está em <strong id="local-atual">Átrio</strong></p>
     <nav class="barra-acoes" aria-label="Controles da visita">
@@ -52,389 +53,361 @@
     </nav>
   </header>
 
-  <!-- =================================================================
+  <!-- ================================================================
        CENA 3D
-       Cada sala é uma entidade com o componente "sala-museu".
-       As salas ficam afastadas no mundo e só a sala atual aparece.
-       ================================================================= -->
-  <a-scene background="color: #d9d3c7" renderer="antialias: true"
-           loading-screen="enabled: false" medidor-desempenho>
+       Cada ambiente é uma entidade com o componente sala-museu.
+       As salas ficam afastadas no mundo e só a sala atual é exibida.
+       Todo o acervo e a ambientação usam primitivas do A-Frame.
+       ================================================================ -->
+  <a-scene background="color: #cfd2d4" renderer="antialias: true" loading-screen="enabled: false" medidor-desempenho>
 
     <a-assets>
-      <!-- Mixins: "receitas" de aparência reutilizadas em vários objetos -->
-      <a-mixin id="texto-cena"
-               text="font: assets/interface/fontes/dejavu-sans-sdf.json; shader: sdf"></a-mixin>
-      <a-mixin id="rodape"   geometry="primitive: box" material="color: #4a3f33; roughness: 0.8"></a-mixin>
-      <a-mixin id="batente"  geometry="primitive: box; width: 1.9; height: 3.0; depth: 0.12" material="color: #3b3229; roughness: 0.7"></a-mixin>
-      <a-mixin id="passagem" geometry="primitive: plane; width: 1.6; height: 2.8" material="color: #15110d; shader: flat"></a-mixin>
+      <a-mixin id="texto-cena" text="font: assets/interface/fontes/dejavu-sans-sdf.json; shader: sdf"></a-mixin>
+      <a-mixin id="rodape"   geometry="primitive: box" material="color: #3a3d40; roughness: 0.7"></a-mixin>
+      <a-mixin id="batente"  geometry="primitive: box; width: 1.9; height: 3.0; depth: 0.12" material="color: #2e3236; roughness: 0.6"></a-mixin>
+      <a-mixin id="passagem" geometry="primitive: plane; width: 1.6; height: 2.8" material="color: #121416; shader: flat"></a-mixin>
       <a-mixin id="folha"    geometry="primitive: box; width: 1.6; height: 2.8; depth: 0.06" material="roughness: 0.6"></a-mixin>
-      <a-mixin id="macaneta" geometry="primitive: sphere; radius: 0.05; segmentsWidth: 12; segmentsHeight: 8" material="color: #c9a463; metalness: 0.8; roughness: 0.3"></a-mixin>
-      <a-mixin id="placa"    geometry="primitive: box; width: 1.9; height: 0.38; depth: 0.04" material="color: #2a241e; roughness: 0.6"></a-mixin>
-      <a-mixin id="latao"    material="color: #b08a4e; metalness: 0.7; roughness: 0.35"></a-mixin>
-      <a-mixin id="pedestal" geometry="primitive: box; width: 0.8; height: 1.0; depth: 0.8" material="color: #e9e4d8; roughness: 0.9"></a-mixin>
-
-      <!-- TODO (AT03): texturas, quando existirem em assets/texturas/
-      <img id="tex-piso"         src="assets/texturas/piso-madeira.jpg">
-      <img id="tex-piso-normal"  src="assets/texturas/piso-madeira-normal.jpg">
-      <img id="tex-parede"       src="assets/texturas/parede-reboco.jpg">
-      <img id="tex-porta"        src="assets/texturas/madeira-porta.jpg">
-      -->
+      <a-mixin id="macaneta" geometry="primitive: sphere; radius: 0.05; segmentsWidth: 12; segmentsHeight: 8" material="color: #b8bcc0; metalness: 0.8; roughness: 0.3"></a-mixin>
+      <a-mixin id="placa"    geometry="primitive: box; width: 1.9; height: 0.38; depth: 0.04" material="color: #24282c; roughness: 0.6"></a-mixin>
+      <a-mixin id="aco"      material="color: #8a9096; metalness: 0.6; roughness: 0.35"></a-mixin>
+      <a-mixin id="pedestal" geometry="primitive: box; width: 0.8; height: 1.0; depth: 0.8" material="color: #e4e3df; roughness: 0.9"></a-mixin>
+      <!-- TODO: imagens, modelos e mídias reais serão declarados aqui quando forem adicionados (ver README). -->
     </a-assets>
 
-    <!-- ===================== ILUMINAÇÃO GERAL ===================== -->
-    <!-- Luz ambiente quente + uma luz direcional suave, como em um museu -->
-    <a-entity light="type: ambient; color: #fff4e3; intensity: 0.8"></a-entity>
+    <!-- Iluminação geral; cada POI tem a sua luz pontual (componente ponto-interesse) -->
+    <a-entity light="type: ambient; color: #ffffff; intensity: 0.9"></a-entity>
     <a-entity light="type: directional; color: #ffffff; intensity: 0.6" position="2 6 4"></a-entity>
 
 
-    <!-- =============================================================
-         ÁTRIO (A0)  —  sala inicial, igual ao museu-simples.html
-         ============================================================= -->
-    <a-entity id="sala-atrio" sala-museu="id: atrio" position="0 0 0">
+    <!-- ============================ A0 · ÁTRIO ============================ -->
+    <a-entity id="sala-atrio" sala-museu="id: atrio; corFundo: #b9b6ae" position="0 0 0">
 
-      <!-- Luz de destaque sobre as portas -->
-      <a-entity light="type: point; color: #ffe2b0; intensity: 0.6; distance: 12; decay: 1.5" position="0 4.2 -5"></a-entity>
+      <a-entity light="type: point; color: #ffffff; intensity: 0.5; distance: 12; decay: 1.5" position="0 4.2 -6"></a-entity>
 
-      <!-- PORTA: Arquitetura
-           Estrutura de cada porta:
-           batente (moldura) > passagem escura (aparece quando a porta abre)
-           > dobradiça (eixo de giro) com folha e maçaneta > placa com o nome -->
+      <!-- Portas: batente > passagem > dobradiça (folha e maçaneta) > placa -->
       <a-entity id="porta-arquitetura" porta-sala="destino: arquitetura" position="-4.5 0 -9.94">
         <a-entity mixin="batente" position="0 1.5 0"></a-entity>
         <a-entity mixin="passagem" position="0 1.4 0.065"></a-entity>
         <a-entity class="dobradica" position="-0.8 0 0.1">
-          <a-entity mixin="folha" class="clicavel" position="0.8 1.4 0" material="color: #6b3f24"></a-entity>
+          <a-entity mixin="folha" class="clicavel" position="0.8 1.4 0" material="color: #4f6478"></a-entity>
           <a-entity mixin="macaneta" class="clicavel" position="1.42 1.25 0.05"></a-entity>
         </a-entity>
         <a-entity mixin="placa" class="clicavel" position="0 3.4 0.02">
-          <a-entity mixin="texto-cena" text="value: Arquitetura; align: center; color: #efe6d4; width: 1.8; wrapCount: 17" position="0 0 0.025"></a-entity>
+          <a-entity mixin="texto-cena" text="value: Arquitetura; align: center; color: #f3f3f0; width: 1.8; wrapCount: 17" position="0 0 0.025"></a-entity>
         </a-entity>
       </a-entity>
 
-      <!-- PORTA: Objetos e memória -->
       <a-entity id="porta-objetos" porta-sala="destino: objetos" position="0 0 -9.94">
         <a-entity mixin="batente" position="0 1.5 0"></a-entity>
         <a-entity mixin="passagem" position="0 1.4 0.065"></a-entity>
         <a-entity class="dobradica" position="-0.8 0 0.1">
-          <a-entity mixin="folha" class="clicavel" position="0.8 1.4 0" material="color: #2f5a46"></a-entity>
+          <a-entity mixin="folha" class="clicavel" position="0.8 1.4 0" material="color: #5c6b4f"></a-entity>
           <a-entity mixin="macaneta" class="clicavel" position="1.42 1.25 0.05"></a-entity>
         </a-entity>
         <a-entity mixin="placa" class="clicavel" position="0 3.4 0.02">
-          <a-entity mixin="texto-cena" text="value: Objetos e memória; align: center; color: #efe6d4; width: 1.8; wrapCount: 17" position="0 0 0.025"></a-entity>
+          <a-entity mixin="texto-cena" text="value: Objetos e memória; align: center; color: #f3f3f0; width: 1.8; wrapCount: 17" position="0 0 0.025"></a-entity>
         </a-entity>
       </a-entity>
 
-      <!-- PORTA: Lugar e práticas culturais -->
       <a-entity id="porta-praticas" porta-sala="destino: praticas" position="4.5 0 -9.94">
         <a-entity mixin="batente" position="0 1.5 0"></a-entity>
         <a-entity mixin="passagem" position="0 1.4 0.065"></a-entity>
         <a-entity class="dobradica" position="-0.8 0 0.1">
-          <a-entity mixin="folha" class="clicavel" position="0.8 1.4 0" material="color: #2b3f66"></a-entity>
+          <a-entity mixin="folha" class="clicavel" position="0.8 1.4 0" material="color: #3d5470"></a-entity>
           <a-entity mixin="macaneta" class="clicavel" position="1.42 1.25 0.05"></a-entity>
         </a-entity>
         <a-entity mixin="placa" class="clicavel" position="0 3.4 0.02">
-          <a-entity mixin="texto-cena" text="value: Lugar e práticas; align: center; color: #efe6d4; width: 1.8; wrapCount: 17" position="0 0 0.025"></a-entity>
+          <a-entity mixin="texto-cena" text="value: Lugar e práticas; align: center; color: #f3f3f0; width: 1.8; wrapCount: 17" position="0 0 0.025"></a-entity>
         </a-entity>
       </a-entity>
 
-      <!-- MAPA (parede direita): sempre visível no átrio.
-           Cada linha também é clicável e leva à sala (transição T02). -->
+      <!-- Mapa do museu (parede direita). Cada linha leva à sala (T02). -->
       <a-entity id="mapa-atrio" position="6.95 2.2 -4.2" rotation="0 -90 0">
-        <a-box mixin="latao" width="3.3" height="2.1" depth="0.03"></a-box>
-        <a-box width="3.2" height="2.0" depth="0.04" material="color: #e9e4d8; roughness: 0.9"></a-box>
-        <a-entity mixin="texto-cena" text="value: Mapa do museu; align: center; color: #2a241e; width: 4" position="0 0.72 0.03"></a-entity>
-        <a-plane width="2.6" height="0.012" position="0 0.55 0.03" material="color: #b08a4e; shader: flat"></a-plane>
+        <a-box mixin="aco" width="3.3" height="2.1" depth="0.03"></a-box>
+        <a-box width="3.2" height="2.0" depth="0.04" material="color: #f3f3f0; roughness: 0.9"></a-box>
+        <a-entity mixin="texto-cena" text="value: Mapa do museu; align: center; color: #1e2124; width: 4" position="0 0.72 0.03"></a-entity>
+        <a-plane width="2.6" height="0.012" position="0 0.55 0.03" material="color: #8a9096; shader: flat"></a-plane>
 
-        <!-- Você está aqui (marcador laranja = mesma cor dos pontos de interesse) -->
-        <a-circle radius="0.06" color="#e8892b" position="-1.25 0.32 0.03"></a-circle>
-        <a-entity mixin="texto-cena" text="value: Átrio (você está aqui); anchor: left; color: #2a241e; width: 3.4" position="-1.1 0.32 0.03"></a-entity>
+        <a-circle radius="0.06" color="#f2c230" position="-1.25 0.32 0.03"></a-circle>
+        <a-entity mixin="texto-cena" text="value: Átrio (você está aqui); anchor: left; color: #1e2124; width: 3.4" position="-1.1 0.32 0.03"></a-entity>
 
         <a-entity porta-sala="destino: arquitetura" position="0 0.02 0.03">
-          <a-plane class="clicavel" width="2.8" height="0.24" material="color: #ded7c6; shader: flat"></a-plane>
-          <a-entity mixin="texto-cena" text="value: Arquitetura; anchor: left; color: #3a3129; width: 3.4" position="-1.1 0 0.005"></a-entity>
+          <a-plane class="clicavel" width="2.8" height="0.24" material="color: #e2e3e0; shader: flat"></a-plane>
+          <a-entity mixin="texto-cena" text="value: Arquitetura; anchor: left; color: #2b2f33; width: 3.4" position="-1.1 0 0.005"></a-entity>
         </a-entity>
         <a-entity porta-sala="destino: objetos" position="0 -0.28 0.03">
-          <a-plane class="clicavel" width="2.8" height="0.24" material="color: #ded7c6; shader: flat"></a-plane>
-          <a-entity mixin="texto-cena" text="value: Objetos e memória; anchor: left; color: #3a3129; width: 3.4" position="-1.1 0 0.005"></a-entity>
+          <a-plane class="clicavel" width="2.8" height="0.24" material="color: #e2e3e0; shader: flat"></a-plane>
+          <a-entity mixin="texto-cena" text="value: Objetos e memória; anchor: left; color: #2b2f33; width: 3.4" position="-1.1 0 0.005"></a-entity>
         </a-entity>
         <a-entity porta-sala="destino: praticas" position="0 -0.58 0.03">
-          <a-plane class="clicavel" width="2.8" height="0.24" material="color: #ded7c6; shader: flat"></a-plane>
-          <a-entity mixin="texto-cena" text="value: Lugar e práticas culturais; anchor: left; color: #3a3129; width: 3.4" position="-1.1 0 0.005"></a-entity>
+          <a-plane class="clicavel" width="2.8" height="0.24" material="color: #e2e3e0; shader: flat"></a-plane>
+          <a-entity mixin="texto-cena" text="value: Lugar e práticas culturais; anchor: left; color: #2b2f33; width: 3.4" position="-1.1 0 0.005"></a-entity>
         </a-entity>
       </a-entity>
 
-      <!-- PAINEL DE APRESENTAÇÃO: fica de lado para não tapar as portas -->
+      <!-- P01 · Apresentação do recorte e das fontes -->
       <a-entity id="painel-apresentacao" position="-2.4 0 -2" rotation="0 40 0"
                 painel-museu="titulo: Museu Virtual Imersivo;
                               subtitulo: Patrimônio Histórico e Cultural;
-                              texto: Texto do recorte do acervo e das fontes consultadas, a definir pela curadoria.">
+                              texto: Recorte do acervo e fontes consultadas: a definir pela curadoria.">
         <a-entity ponto-interesse="poi: P01" position="0 2.2 0"></a-entity>
-        <a-sound gatilho-audio="poi: P01; tipo: narracao" position="0 1.45 0"></a-sound>
+        <!-- TODO: assets/audio/p01-narracao.mp3 -->
+        <a-sound gatilho-audio="poi: P01; tipo: narracao" autoplay="false" position="0 1.45 0"></a-sound>
       </a-entity>
+
+      <!-- Ambientação: quadros na parede esquerda e esculturas -->
+      <a-entity obra-quadro="largura: 1.3; altura: 0.95; motivo: blocos; legenda: Obra ilustrativa"
+                position="-6.95 2.1 -4.6" rotation="0 90 0"></a-entity>
+      <a-entity obra-quadro="largura: 1.1; altura: 1.3; motivo: faixas; cores: #3d5470, #b9b6ae, #5c6b4f; legenda: Obra ilustrativa"
+                position="-6.95 2.2 -7.6" rotation="0 90 0"></a-entity>
+      <a-entity obra-escultura="tipo: coluna; cor: #8a9096" position="-5.9 0 -9"></a-entity>
+      <a-entity obra-escultura="tipo: anel; cor: #6b5a48; metalness: 0.2; roughness: 0.7" position="5.9 0 -0.6"></a-entity>
 
     </a-entity>
 
 
-    <!-- =============================================================
-         SALA ARQUITETURA (A1)
-         Maquete central, imagem documental e painel sobre conservação.
-         ============================================================= -->
-    <a-entity id="sala-arquitetura" sala-museu="id: arquitetura; corParede: #8e877a" position="-40 0 0">
+    <!-- ========================== A1 · ARQUITETURA ========================== -->
+    <a-entity id="sala-arquitetura" sala-museu="id: arquitetura; corFundo: #7f93a6" position="-40 0 0">
 
-      <!-- Luzes de destaque: uma sobre a maquete, outra sobre a imagem -->
-      <a-entity light="type: point; color: #ffe8c4; intensity: 0.7; distance: 9; decay: 1.5" position="0 4 -5"></a-entity>
-      <a-entity light="type: point; color: #fff0d8; intensity: 0.45; distance: 6; decay: 1.5" position="-3.5 3.8 -8"></a-entity>
-
-      <!-- Nome da sala na parede do fundo -->
       <a-entity mixin="placa" position="0 4 -9.96" geometry="width: 2.6">
-        <a-entity mixin="texto-cena" text="value: Arquitetura; align: center; color: #efe6d4; width: 2.4; wrapCount: 14" position="0 0 0.025"></a-entity>
+        <a-entity mixin="texto-cena" text="value: Arquitetura; align: center; color: #f3f3f0; width: 2.4; wrapCount: 14" position="0 0 0.025"></a-entity>
       </a-entity>
 
-      <!-- MAQUETE (P02) sobre um pedestal no centro da sala -->
+      <!-- P02 · Maquete: base, edifício com colunata e frontão, torre, anexos e árvores -->
       <a-entity id="maquete" position="0 0 -5">
-        <a-box width="1.5" height="0.9" depth="1.5" position="0 0.45 0" material="color: #e9e4d8; roughness: 0.9"></a-box>
-
-        <!-- TODO (AT02): substituir as primitivas abaixo pelo modelo real:
-             <a-asset-item id="modelo-maquete" src="assets/modelos/maquete.glb"></a-asset-item>  (em a-assets)
-             <a-gltf-model src="#modelo-maquete" position="0 0.9 0" scale="1 1 1"></a-gltf-model> -->
-        <a-entity id="maquete-placeholder" position="0 0.9 0">
-          <a-box width="1.3" height="0.04" depth="1.0" position="0 0.02 0" material="color: #8a9a6c; roughness: 1"></a-box>
-          <a-box width="0.8" height="0.42" depth="0.5" position="0 0.25 -0.1" material="color: #efe6d4; roughness: 0.8"></a-box>
-          <a-cone radius-bottom="0.52" radius-top="0" height="0.26" segments-radial="4" position="0 0.59 -0.1"
-                  rotation="0 45 0" scale="1.1 1 0.75" material="color: #9b4a2c; roughness: 0.8"></a-cone>
-          <a-box width="0.22" height="0.7" depth="0.22" position="0.48 0.39 -0.1" material="color: #e4dccb; roughness: 0.8"></a-box>
-          <a-cylinder radius="0.025" height="0.3" position="-0.3 0.19 0.2" segments-radial="8" material="color: #f4efe4"></a-cylinder>
-          <a-cylinder radius="0.025" height="0.3" position="-0.1 0.19 0.2" segments-radial="8" material="color: #f4efe4"></a-cylinder>
-          <a-cylinder radius="0.025" height="0.3" position="0.1 0.19 0.2" segments-radial="8" material="color: #f4efe4"></a-cylinder>
-          <a-cylinder radius="0.025" height="0.3" position="0.3 0.19 0.2" segments-radial="8" material="color: #f4efe4"></a-cylinder>
+        <a-box width="1.6" height="0.9" depth="1.6" position="0 0.45 0" material="color: #e4e3df; roughness: 0.9"></a-box>
+        <!-- TODO: substituir as primitivas por <a-gltf-model src="#modelo-maquete"> quando houver modelo autorizado -->
+        <a-entity id="maquete-primitivas" position="0 0.9 0">
+          <a-box width="1.45" height="0.04" depth="1.2" position="0 0.02 0" material="color: #9aa38a; roughness: 1"></a-box>
+          <a-box width="0.5" height="0.02" depth="0.3" position="0 0.05 0.4" material="color: #c9c6bd; roughness: 1"></a-box>
+          <a-box width="0.8" height="0.36" depth="0.45" position="0 0.22 -0.1" material="color: #ecebe6; roughness: 0.8"></a-box>
+          <a-cone radius-bottom="0.5" radius-top="0" height="0.22" segments-radial="4" position="0 0.51 -0.1"
+                  rotation="0 45 0" scale="1.15 1 0.65" material="color: #7d6a5a; roughness: 0.8"></a-cone>
+          <a-box width="0.86" height="0.03" depth="0.08" position="0 0.415 0.15" material="color: #ecebe6"></a-box>
+          <a-cylinder radius="0.025" height="0.36" position="-0.3 0.22 0.15" segments-radial="8" material="color: #f5f5f2"></a-cylinder>
+          <a-cylinder radius="0.025" height="0.36" position="-0.1 0.22 0.15" segments-radial="8" material="color: #f5f5f2"></a-cylinder>
+          <a-cylinder radius="0.025" height="0.36" position="0.1 0.22 0.15" segments-radial="8" material="color: #f5f5f2"></a-cylinder>
+          <a-cylinder radius="0.025" height="0.36" position="0.3 0.22 0.15" segments-radial="8" material="color: #f5f5f2"></a-cylinder>
+          <a-box width="0.2" height="0.62" depth="0.2" position="0.52 0.35 -0.15" material="color: #dedcd5; roughness: 0.8"></a-box>
+          <a-cone radius-bottom="0.15" radius-top="0" height="0.2" segments-radial="4" position="0.52 0.76 -0.15"
+                  rotation="0 45 0" material="color: #7d6a5a; roughness: 0.8"></a-cone>
+          <a-box width="0.3" height="0.2" depth="0.3" position="-0.55 0.14 -0.3" material="color: #d8d4ca; roughness: 0.8"></a-box>
+          <a-box width="0.25" height="0.16" depth="0.25" position="-0.55 0.12 0.25" material="color: #d8d4ca; roughness: 0.8"></a-box>
+          <a-cylinder radius="0.012" height="0.1" position="0.45 0.09 0.4" segments-radial="6" material="color: #6b5a48"></a-cylinder>
+          <a-sphere radius="0.06" position="0.45 0.17 0.4" segments-width="10" segments-height="8" material="color: #5c6b4f; roughness: 1"></a-sphere>
+          <a-cylinder radius="0.012" height="0.1" position="0.58 0.09 0.28" segments-radial="6" material="color: #6b5a48"></a-cylinder>
+          <a-sphere radius="0.05" position="0.58 0.16 0.28" segments-width="10" segments-height="8" material="color: #5c6b4f; roughness: 1"></a-sphere>
         </a-entity>
-
         <a-entity ponto-interesse="poi: P02" position="0 2.15 0"></a-entity>
-        <a-sound gatilho-audio="poi: P02; tipo: narracao" position="0 1.3 0"></a-sound>
+        <!-- TODO: assets/audio/p02-narracao.mp3 -->
+        <a-sound gatilho-audio="poi: P02; tipo: narracao" autoplay="false" position="0 1.3 0"></a-sound>
       </a-entity>
 
-      <!-- IMAGEM DOCUMENTAL (P03) na parede do fundo -->
+      <!-- P03 · Imagem documental (quadro em primitivas) -->
       <a-entity id="imagem-documental" position="-3.6 2.2 -9.95">
-        <a-box mixin="latao" width="2.3" height="1.6" depth="0.04"></a-box>
-        <!-- TODO (AT04): trocar a cor pela imagem:
-             <img id="img-documental" src="assets/imagens/imagem-documental.jpg"> (em a-assets)
-             e aqui: material="src: #img-documental; shader: flat" -->
-        <a-plane width="2.18" height="1.48" position="0 0 0.025" material="color: #cdc4b1; shader: flat"></a-plane>
-        <a-entity mixin="texto-cena" text="value: Imagem documental (a definir); align: center; color: #6b6152; width: 1.8" position="0 0 0.03"></a-entity>
-        <a-entity ponto-interesse="poi: P03" position="0 1.05 0.15"></a-entity>
-        <a-sound gatilho-audio="poi: P03; tipo: narracao" position="0 -0.6 0.5"></a-sound>
+        <a-entity obra-quadro="largura: 2.2; altura: 1.45; motivo: paisagem; corTela: #d9d4c7;
+                               cores: #6e675c, #a59d8c; corMoldura: #8a9096;
+                               legenda: Imagem documental (a definir)"></a-entity>
+        <a-entity ponto-interesse="poi: P03" position="0 1.1 0.15"></a-entity>
+        <!-- TODO: assets/audio/p03-narracao.mp3 -->
+        <a-sound gatilho-audio="poi: P03; tipo: narracao" autoplay="false" position="0 -0.6 0.5"></a-sound>
       </a-entity>
 
-      <!-- CONSERVAÇÃO (P04): painel com pedestal -->
+      <!-- P04 · Conservação -->
       <a-entity id="painel-conservacao" position="3.6 0 -7.2" rotation="0 -25 0"
                 painel-museu="titulo: Conservação;
-                              subtitulo: Painel sobre conservação;
+                              subtitulo: Estado de conservação do bem;
                               texto: Conteúdo a definir pela curadoria, com as fontes consultadas.">
         <a-entity ponto-interesse="poi: P04" position="0 2.2 0"></a-entity>
-        <a-sound gatilho-audio="poi: P04; tipo: narracao" position="0 1.45 0"></a-sound>
+        <!-- TODO: assets/audio/p04-narracao.mp3 -->
+        <a-sound gatilho-audio="poi: P04; tipo: narracao" autoplay="false" position="0 1.45 0"></a-sound>
       </a-entity>
 
-      <!-- PORTA DE VOLTA AO ÁTRIO (parede esquerda) -->
+      <!-- Ambientação -->
+      <a-entity obra-quadro="largura: 1.6; altura: 1.0; motivo: faixas; cores: #4f6478, #dcdbd6, #7f93a6; legenda: Obra ilustrativa"
+                position="6.95 2.1 -4" rotation="0 -90 0"></a-entity>
+
       <a-entity id="porta-volta-arquitetura" porta-sala="destino: atrio" position="-6.94 0 -2" rotation="0 90 0">
         <a-entity mixin="batente" position="0 1.5 0"></a-entity>
         <a-entity mixin="passagem" position="0 1.4 0.065"></a-entity>
         <a-entity class="dobradica" position="-0.8 0 0.1">
-          <a-entity mixin="folha" class="clicavel" position="0.8 1.4 0" material="color: #5a4a3a"></a-entity>
+          <a-entity mixin="folha" class="clicavel" position="0.8 1.4 0" material="color: #5e5a55"></a-entity>
           <a-entity mixin="macaneta" class="clicavel" position="1.42 1.25 0.05"></a-entity>
         </a-entity>
         <a-entity mixin="placa" class="clicavel" position="0 3.4 0.02">
-          <a-entity mixin="texto-cena" text="value: Voltar ao Átrio; align: center; color: #efe6d4; width: 1.8; wrapCount: 17" position="0 0 0.025"></a-entity>
+          <a-entity mixin="texto-cena" text="value: Voltar ao Átrio; align: center; color: #f3f3f0; width: 1.8; wrapCount: 17" position="0 0 0.025"></a-entity>
         </a-entity>
       </a-entity>
 
     </a-entity>
 
 
-    <!-- =============================================================
-         SALA OBJETOS E MEMÓRIA (A2)
-         Dois objetos em suportes e um painel sobre usos e memória.
-         ============================================================= -->
-    <a-entity id="sala-objetos" sala-museu="id: objetos; corParede: #868a80; corParedeDireita: #6f736b" position="40 0 0">
-
-      <a-entity light="type: point; color: #ffe8c4; intensity: 0.6; distance: 7; decay: 1.5" position="-2.5 3.6 -5.5"></a-entity>
-      <a-entity light="type: point; color: #ffe8c4; intensity: 0.6; distance: 7; decay: 1.5" position="2.5 3.6 -5.5"></a-entity>
+    <!-- ======================= A2 · OBJETOS E MEMÓRIA ======================= -->
+    <a-entity id="sala-objetos" sala-museu="id: objetos; corFundo: #8b9a7c" position="40 0 0">
 
       <a-entity mixin="placa" position="0 4 -9.96" geometry="width: 3.2">
-        <a-entity mixin="texto-cena" text="value: Objetos e memória; align: center; color: #efe6d4; width: 3; wrapCount: 18" position="0 0 0.025"></a-entity>
+        <a-entity mixin="texto-cena" text="value: Objetos e memória; align: center; color: #f3f3f0; width: 3; wrapCount: 18" position="0 0 0.025"></a-entity>
       </a-entity>
 
-      <!-- UTENSÍLIO (P05) -->
+      <!-- P05 · Utensílio: corpo bojudo (esfera), gargalo (cilindro) e borda (toro) -->
       <a-entity id="utensilio" position="-2.5 0 -5.5">
         <a-entity mixin="pedestal" position="0 0.5 0"></a-entity>
-        <!-- TODO (AT02): <a-gltf-model src="#modelo-utensilio" position="0 1 0"></a-gltf-model>
-             com <a-asset-item id="modelo-utensilio" src="assets/modelos/utensilio.glb"> em a-assets -->
-        <a-entity id="utensilio-placeholder" position="0 1 0">
-          <a-cone radius-bottom="0.12" radius-top="0.19" height="0.24" position="0 0.12 0" segments-radial="24"
-                  material="color: #a0603a; roughness: 0.85"></a-cone>
-          <a-torus radius="0.19" radius-tubular="0.015" position="0 0.24 0" rotation="90 0 0"
-                   segments-radial="8" segments-tubular="24" material="color: #8a4f2e; roughness: 0.85"></a-torus>
+        <!-- TODO: substituir as primitivas por <a-gltf-model src="#modelo-utensilio"> -->
+        <a-entity id="utensilio-primitivas" position="0 1 0">
+          <a-cylinder radius="0.09" height="0.03" position="0 0.015 0" segments-radial="20" material="color: #8c5a3c; roughness: 0.9"></a-cylinder>
+          <a-sphere radius="0.17" position="0 0.17 0" scale="1 0.85 1" segments-width="24" segments-height="16" material="color: #9c6644; roughness: 0.85"></a-sphere>
+          <a-cylinder radius="0.07" height="0.14" position="0 0.36 0" segments-radial="20" open-ended="true" material="color: #9c6644; roughness: 0.85; side: double"></a-cylinder>
+          <a-torus radius="0.075" radius-tubular="0.012" position="0 0.43 0" rotation="90 0 0" segments-radial="8" segments-tubular="24" material="color: #7d4f33; roughness: 0.85"></a-torus>
         </a-entity>
-        <a-entity ponto-interesse="poi: P05" position="0 1.75 0"></a-entity>
-        <a-sound gatilho-audio="poi: P05; tipo: narracao" position="0 1.2 0"></a-sound>
+        <a-entity ponto-interesse="poi: P05" position="0 1.85 0"></a-entity>
+        <!-- TODO: assets/audio/p05-narracao.mp3 -->
+        <a-sound gatilho-audio="poi: P05; tipo: narracao" autoplay="false" position="0 1.2 0"></a-sound>
       </a-entity>
 
-      <!-- FERRAMENTA (P06) -->
+      <!-- P06 · Ferramenta: cabeça (caixa alongada) e cabo (cilindro) -->
       <a-entity id="ferramenta" position="2.5 0 -5.5">
         <a-entity mixin="pedestal" position="0 0.5 0"></a-entity>
-        <!-- TODO (AT02): <a-gltf-model src="#modelo-ferramenta" position="0 1 0"></a-gltf-model>
-             com <a-asset-item id="modelo-ferramenta" src="assets/modelos/ferramenta.glb"> em a-assets -->
-        <a-entity id="ferramenta-placeholder" position="0 1.04 0" rotation="0 30 0">
-          <a-cylinder radius="0.022" height="0.6" rotation="0 0 80" position="0 0.03 0" segments-radial="8"
-                      material="color: #7a5a3a; roughness: 0.9"></a-cylinder>
-          <a-box width="0.07" height="0.16" depth="0.05" position="0.3 0.08 0"
-                 material="color: #6e6e6a; metalness: 0.6; roughness: 0.45"></a-box>
+        <!-- TODO: substituir as primitivas por <a-gltf-model src="#modelo-ferramenta"> -->
+        <a-entity id="ferramenta-primitivas" position="0 1 0" rotation="0 30 0">
+          <a-box width="0.5" height="0.06" depth="0.08" position="0 0.03 0" material="color: #3a3d40; roughness: 0.6"></a-box>
+          <a-entity position="0 0.2 0" rotation="0 0 25">
+            <a-cylinder radius="0.025" height="0.7" rotation="0 0 90" segments-radial="10" material="color: #7a5c42; roughness: 0.9"></a-cylinder>
+            <a-box width="0.09" height="0.22" depth="0.07" position="0.33 -0.06 0" material="color: #6e7276; metalness: 0.7; roughness: 0.4"></a-box>
+          </a-entity>
         </a-entity>
         <a-entity ponto-interesse="poi: P06" position="0 1.75 0"></a-entity>
-        <a-sound gatilho-audio="poi: P06; tipo: narracao" position="0 1.2 0"></a-sound>
+        <!-- TODO: assets/audio/p06-narracao.mp3 -->
+        <a-sound gatilho-audio="poi: P06; tipo: narracao" autoplay="false" position="0 1.2 0"></a-sound>
       </a-entity>
 
-      <!-- USOS E MEMÓRIA (P07): painel de parede -->
+      <!-- P07 · Painel de relações -->
       <a-entity id="painel-relacoes" position="0 0.6 -9.9"
                 painel-museu="titulo: Usos e memória;
                               subtitulo: Relações entre os objetos e a memória;
                               texto: Conteúdo a definir pela curadoria, com as fontes consultadas.;
                               suporte: false; inclinacao: 0; largura: 2.4; altura: 1.2">
         <a-entity ponto-interesse="poi: P07" position="0 2.35 0.1"></a-entity>
-        <a-sound gatilho-audio="poi: P07; tipo: narracao" position="0 1.45 0.5"></a-sound>
+        <!-- TODO: assets/audio/p07-narracao.mp3 -->
+        <a-sound gatilho-audio="poi: P07; tipo: narracao" autoplay="false" position="0 1.45 0.5"></a-sound>
       </a-entity>
 
-      <!-- PORTA DE VOLTA AO ÁTRIO -->
+      <!-- Ambientação -->
+      <a-entity obra-escultura="tipo: equilibrio; cor: #6e7276" position="5.6 0 -8.6"></a-entity>
+      <a-entity obra-quadro="largura: 1.2; altura: 0.9; motivo: blocos; cores: #5c6b4f, #b9b6ae, #9c6644; legenda: Obra ilustrativa"
+                position="6.95 2.1 -3.2" rotation="0 -90 0"></a-entity>
+      <a-entity obra-quadro="largura: 1.2; altura: 0.9; motivo: liso; corTela: #8b9a7c; legenda: Obra ilustrativa"
+                position="6.95 2.1 -6.4" rotation="0 -90 0"></a-entity>
+
       <a-entity id="porta-volta-objetos" porta-sala="destino: atrio" position="-6.94 0 -2" rotation="0 90 0">
         <a-entity mixin="batente" position="0 1.5 0"></a-entity>
         <a-entity mixin="passagem" position="0 1.4 0.065"></a-entity>
         <a-entity class="dobradica" position="-0.8 0 0.1">
-          <a-entity mixin="folha" class="clicavel" position="0.8 1.4 0" material="color: #5a4a3a"></a-entity>
+          <a-entity mixin="folha" class="clicavel" position="0.8 1.4 0" material="color: #5e5a55"></a-entity>
           <a-entity mixin="macaneta" class="clicavel" position="1.42 1.25 0.05"></a-entity>
         </a-entity>
         <a-entity mixin="placa" class="clicavel" position="0 3.4 0.02">
-          <a-entity mixin="texto-cena" text="value: Voltar ao Átrio; align: center; color: #efe6d4; width: 1.8; wrapCount: 17" position="0 0 0.025"></a-entity>
+          <a-entity mixin="texto-cena" text="value: Voltar ao Átrio; align: center; color: #f3f3f0; width: 1.8; wrapCount: 17" position="0 0 0.025"></a-entity>
         </a-entity>
       </a-entity>
 
     </a-entity>
 
 
-    <!-- =============================================================
-         SALA LUGAR E PRÁTICAS CULTURAIS (A3)
-         Panorama 360º com observador fixo (o visitante só gira a vista,
-         não anda: evita a falsa sensação de caminhar) e vídeo em painel.
-         ============================================================= -->
+    <!-- ================== A3 · LUGAR E PRÁTICAS CULTURAIS ==================
+         Observador fixo: o visitante só gira a vista (AP1, seção 2.5). -->
     <a-entity id="sala-praticas" sala-museu="id: praticas; construir: false" position="0 0 -60">
 
-      <!-- PANORAMA 360º (P08)
-           TODO (AT05): trocar a cor pelo panorama equirretangular:
-           <img id="panorama-praticas" src="assets/panoramas/lugar-praticas-360.jpg"> (em a-assets)
-           e aqui: <a-sky src="#panorama-praticas" rotation="0 -90 0"></a-sky>
-           Depois, remover o chão provisório (a-plane) logo abaixo. -->
-      <a-sky color="#a9b8c0" radius="60" segments-width="48" segments-height="24"></a-sky>
-      <!-- Chão provisório. Usar a-plane, e não a-circle: o centro do círculo
-           ficaria exatamente sob a câmera e causa falhas de profundidade. -->
-      <a-plane width="80" height="80" rotation="-90 0 0" position="0 -0.01 0"
-               material="color: #8c7b5e; roughness: 1"></a-plane>
+      <!-- P08 · Panorama 360°: esfera invertida com gradiente
+           TODO: substituir por <a-sky src="#panorama-praticas"> com assets/panoramas/lugar-praticas-360.jpg -->
+      <a-entity id="ceu-praticas"
+                geometry="primitive: sphere; radius: 60; segmentsWidth: 32; segmentsHeight: 16"
+                material="shader: ceu-gradiente; corTopo: #6d8aa3; corHorizonte: #e3e5e3; corBase: #9a9488; side: back"></a-entity>
+      <a-plane width="80" height="80" rotation="-90 0 0" position="0 -0.01 0" material="color: #8f8a80; roughness: 1"></a-plane>
+      <a-entity mixin="texto-cena" position="-2.6 1.36 -3.2"
+                text="value: Panorama 360° (placeholder); align: center; color: #2b2f33; width: 2.4"></a-entity>
 
-      <!-- Texto provisório no horizonte, enquanto o panorama não existe -->
-      <a-entity mixin="texto-cena" position="0 3.4 -8"
-                text="value: Panorama 360º do lugar (a definir); align: center; color: #3a3129; width: 6"></a-entity>
-
-      <!-- Ponto "Sobre este lugar" (P08) e audiodescrição do panorama -->
       <a-entity ponto-interesse="poi: P08" position="-2.6 1.7 -3.2"></a-entity>
-      <a-sound gatilho-audio="poi: P08; tipo: narracao" position="0 1.6 0"></a-sound>
-      <a-sound gatilho-audio="poi: P08; tipo: audiodescricao" position="0 1.6 0"></a-sound>
+      <!-- TODO: assets/audio/p08-narracao.mp3 e assets/acessibilidade/p08-audiodescricao.mp3 -->
+      <a-sound gatilho-audio="poi: P08; tipo: narracao" autoplay="false" position="0 1.6 0"></a-sound>
+      <a-sound gatilho-audio="poi: P08; tipo: audiodescricao" autoplay="false" position="0 1.6 0"></a-sound>
 
-      <!-- VÍDEO DOCUMENTAL (P09) em painel
-           O vídeo só toca a pedido, na ficha, com legendas (RF08).
-           TODO (AT06): quando o vídeo existir, declarar em a-assets:
-           <video id="video-p09" src="assets/video/p09-documental.mp4" preload="none"
-                  crossorigin="anonymous" playsinline></video>
-           e trocar o material abaixo por: src="#video-p09" -->
+      <!-- P09 · Vídeo: painel com moldura e texto provisório
+           TODO: declarar <video id="video-p09" src="assets/video/p09-documental.mp4"> em a-assets
+           e aplicar material="src: #video-p09" no plano abaixo -->
       <a-entity id="painel-video" position="0 1.75 -4.2">
-        <a-box mixin="latao" width="3.34" height="1.94" depth="0.04" position="0 0 -0.03"></a-box>
-        <a-video width="3.2" height="1.8" material="color: #1d1a17; shader: flat"></a-video>
-        <a-entity mixin="texto-cena" position="0 0 0.01"
-                  text="value: Vídeo documental (a definir); align: center; color: #c9b89a; width: 2.4"></a-entity>
+        <a-box mixin="aco" width="3.34" height="1.94" depth="0.04" position="0 0 -0.03"></a-box>
+        <a-plane width="3.2" height="1.8" material="color: #1e2124; shader: flat"></a-plane>
+        <a-text value="Vídeo — placeholder" align="center" color="#f3f3f0" width="3"
+                font="assets/interface/fontes/dejavu-sans-sdf.json" shader="sdf" position="0 0 0.01"></a-text>
         <a-entity ponto-interesse="poi: P09" position="0 1.25 0"></a-entity>
-        <a-sound gatilho-audio="poi: P09; tipo: narracao" position="0 0 0.2"></a-sound>
-        <a-sound gatilho-audio="poi: P09; tipo: audiodescricao" position="0 0 0.2"></a-sound>
+        <!-- TODO: assets/audio/p09-narracao.mp3 e assets/acessibilidade/p09-audiodescricao.mp3 -->
+        <a-sound gatilho-audio="poi: P09; tipo: narracao" autoplay="false" position="0 0 0.2"></a-sound>
+        <a-sound gatilho-audio="poi: P09; tipo: audiodescricao" autoplay="false" position="0 0 0.2"></a-sound>
       </a-entity>
 
-      <!-- Botão 3D de volta ao Átrio (o panorama não tem paredes nem portas) -->
+      <!-- Voltar ao Átrio (a sala não tem paredes nem portas) -->
       <a-entity id="botao-volta-praticas" porta-sala="destino: atrio" position="2.7 1.15 -3.1" rotation="0 -35 0">
-        <a-box mixin="latao" class="clicavel" width="1.5" height="0.44" depth="0.04"></a-box>
-        <a-box class="clicavel" width="1.42" height="0.36" depth="0.05" material="color: #2a241e; roughness: 0.6"></a-box>
+        <a-box mixin="aco" class="clicavel" width="1.5" height="0.44" depth="0.04"></a-box>
+        <a-box class="clicavel" width="1.42" height="0.36" depth="0.05" material="color: #24282c; roughness: 0.6"></a-box>
         <a-entity mixin="texto-cena" position="0 0 0.03"
-                  text="value: Voltar ao Átrio; align: center; color: #efe6d4; width: 1.3; wrapCount: 15"></a-entity>
+                  text="value: Voltar ao Átrio; align: center; color: #f3f3f0; width: 1.3; wrapCount: 15"></a-entity>
       </a-entity>
 
     </a-entity>
 
 
-    <!-- ===================== VISITANTE (rig + câmera) ===================== -->
-    <!-- O rig é movido no teletransporte; a câmera anda com WASD/setas
-         (só no plano do chão) e gira com o mouse (arrastar). -->
+    <!-- Visitante: o rig é movido no teletransporte; a câmera anda no plano
+         horizontal (fly: false) e gira com o mouse. -->
     <a-entity id="visitante" position="0 0 1" controle-maos>
       <a-entity id="camera" camera position="0 1.6 0"
                 look-controls="pointerLockEnabled: false; magicWindowTrackingEnabled: false"
                 wasd-controls="acceleration: 25; fly: false"
                 controle-navegacao>
-        <!-- Cursor do mouse: clique nos objetos com a classe "clicavel" -->
         <a-entity id="cursor-mouse" cursor="rayOrigin: mouse" raycaster="objects: .clicavel; far: 30"></a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- Ficha em 3D, usada só dentro do óculos (no navegador a ficha é HTML) -->
     <a-entity id="ficha-vr" ficha-vr></a-entity>
 
   </a-scene>
 
 
-  <!-- =================================================================
-       INTERFACE HTML (fora do canvas)
-       Mapa, catálogo, fichas e controles ficam em HTML comum, o que
-       garante leitor de tela, teclado e contraste (AP1, seção 10).
-       ================================================================= -->
+  <!-- ================================================================
+       INTERFACE HTML (fora do canvas): acessível por teclado e leitor de tela
+       ================================================================ -->
 
   <p class="so-leitor">
-    A visita 3D é visual. O catálogo, no botão Catálogo ou na tecla C, tem todo o conteúdo em texto.
+    A visita 3D é visual. O catálogo, no botão Catálogo ou na tecla C, apresenta todo o conteúdo em texto.
   </p>
   <p id="anuncio" class="so-leitor" aria-live="assertive"></p>
 
-  <!-- Carregamento (RF10) -->
   <div id="carregamento" class="carregamento" role="status">
-    <p class="carregamento-texto">Preparando o museu</p>
+    <p class="carregamento-texto">Carregando o museu</p>
     <div class="carregamento-barra" aria-hidden="true"></div>
     <p id="carregamento-alerta" class="carregamento-alerta" hidden>
-      O 3D está demorando mais que o normal. Você pode esperar ou ler o mesmo conteúdo no catálogo.
+      O carregamento está demorando. Você pode aguardar ou consultar o mesmo conteúdo no catálogo.
     </p>
     <p><button id="btn-carregamento-catalogo" type="button" hidden>Abrir o catálogo</button></p>
   </div>
 
-
-  <!-- Dica ao passar o cursor sobre um ponto ou uma porta -->
   <p id="dica" class="dica" aria-live="polite"></p>
-
-  <!-- Cortina escura da troca de sala -->
   <div id="transicao" class="transicao" aria-hidden="true"></div>
 
 
-  <!-- ENTRADA (cena 1 do storyboard) -->
+  <!-- Entrada (cena 1 do storyboard) -->
   <dialog id="tela-entrada" class="tela-entrada" aria-labelledby="entrada-titulo">
     <div class="entrada">
       <h1 id="entrada-titulo">Museu Virtual Imersivo</h1>
       <p class="entrada-sub">Patrimônio Histórico e Cultural</p>
       <p>
-        Uma visita a quatro ambientes: o átrio de entrada e as salas de arquitetura,
-        de objetos e memória e de lugar e práticas culturais. Escolha como prefere visitar.
+        Visita a quatro ambientes: Átrio, Arquitetura, Objetos e memória e
+        Lugar e práticas culturais. Escolha o modo de visita.
       </p>
       <p id="entrada-aviso" class="carregamento-alerta" role="alert" hidden></p>
 
       <div class="entrada-acoes">
-        <button id="btn-visita-3d" class="botao-principal" type="button">Começar a visita 3D</button>
-        <button id="btn-entrada-catalogo" type="button">Ler o catálogo em texto</button>
+        <button id="btn-visita-3d" class="botao-principal" type="button">Iniciar visita 3D</button>
+        <button id="btn-entrada-catalogo" type="button">Abrir catálogo em texto</button>
       </div>
 
       <fieldset class="preferencias">
@@ -442,12 +415,12 @@
         <label>
           <input type="checkbox" id="pref-troca-instantanea" />
           <span>Trocar de sala sem animação
-            <small>As portas não abrem e a tela não escurece. Indicado para quem sente desconforto com movimento.</small></span>
+            <small>Sem abertura de portas e sem escurecimento da tela. Indicado para quem sente desconforto com movimento.</small></span>
         </label>
         <label>
           <input type="checkbox" id="pref-som" />
-          <span>Som curto ao selecionar
-            <small>Confirma o clique em pontos e portas.</small></span>
+          <span>Som de confirmação
+            <small>Bipe curto ao selecionar pontos e portas.</small></span>
         </label>
         <label>
           <input type="checkbox" id="pref-texto-maior" />
@@ -455,28 +428,28 @@
         </label>
       </fieldset>
       <p class="nota-privacidade">
-        Nada é gravado: o museu não pede cadastro e as preferências valem só enquanto esta página estiver aberta.
+        Nenhum dado é coletado. As preferências valem apenas enquanto a página estiver aberta.
       </p>
     </div>
   </dialog>
 
 
-  <!-- AJUDA / ORIENTAÇÃO (cena 2 do storyboard) -->
+  <!-- Ajuda (cena 2 do storyboard) -->
   <dialog id="ajuda" aria-labelledby="ajuda-titulo">
     <div class="janela">
       <h2 id="ajuda-titulo">Como visitar</h2>
       <dl class="teclas">
-        <dt>Andar</dt>             <dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou as setas</dd>
-        <dt>Olhar em volta</dt>    <dd>Arraste o mouse com o botão principal, ou use <kbd>Q</kbd> e <kbd>E</kbd></dd>
-        <dt>Ver uma peça</dt>      <dd>Clique no marcador laranja com o nome da peça</dd>
-        <dt>Entrar em uma sala</dt><dd>Clique na porta, no mapa da parede ou no botão Mapa</dd>
+        <dt>Andar</dt>             <dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou setas</dd>
+        <dt>Olhar em volta</dt>    <dd>Arrastar o mouse, ou <kbd>Q</kbd> e <kbd>E</kbd></dd>
+        <dt>Ver uma peça</dt>      <dd>Clicar no marcador amarelo</dd>
+        <dt>Trocar de sala</dt>    <dd>Clicar na porta, no mapa da parede ou no botão Mapa</dd>
         <dt>Mapa</dt>              <dd><kbd>M</kbd></dd>
-        <dt>Catálogo em texto</dt> <dd><kbd>C</kbd></dd>
-        <dt>Esta ajuda</dt>        <dd><kbd>H</kbd></dd>
+        <dt>Catálogo</dt>          <dd><kbd>C</kbd></dd>
+        <dt>Ajuda</dt>             <dd><kbd>H</kbd></dd>
         <dt>Pausar</dt>            <dd><kbd>P</kbd></dd>
-        <dt>Fechar uma janela</dt> <dd><kbd>Esc</kbd></dd>
+        <dt>Fechar janela</dt>     <dd><kbd>Esc</kbd></dd>
       </dl>
-      <p>Na sala de lugar e práticas culturais você fica parado no centro e só gira a vista.</p>
+      <p>Na sala Lugar e práticas culturais o visitante permanece no centro e apenas gira a vista.</p>
       <div class="janela-acoes">
         <button class="botao-principal" type="button" data-fechar>Entendi</button>
       </div>
@@ -484,7 +457,7 @@
   </dialog>
 
 
-  <!-- MAPA DE DESTINOS (transições T02 e T03) -->
+  <!-- Mapa de destinos (T02, T03) -->
   <dialog id="mapa" aria-labelledby="mapa-titulo">
     <div class="janela">
       <h2 id="mapa-titulo">Mapa do museu</h2>
@@ -496,7 +469,7 @@
   </dialog>
 
 
-  <!-- FICHA DO PONTO DE INTERESSE (transição T04) -->
+  <!-- Ficha do ponto de interesse (T04) -->
   <dialog id="ficha" class="ficha" aria-labelledby="ficha-titulo">
     <div class="ficha-topo">
       <button type="button" data-fechar>Fechar <kbd aria-hidden="true">Esc</kbd></button>
@@ -505,7 +478,7 @@
   </dialog>
 
 
-  <!-- CATÁLOGO TEXTUAL (RF07, transição T05) -->
+  <!-- Catálogo textual (RF07, T05) -->
   <dialog id="catalogo" class="catalogo" aria-labelledby="catalogo-titulo">
     <div class="catalogo-topo">
       <h2 id="catalogo-titulo">Catálogo do museu</h2>
@@ -518,8 +491,8 @@
       </nav>
       <div>
         <p class="catalogo-intro">
-          Todo o conteúdo da visita 3D, em texto. Cada ponto traz contexto, fonte, crédito,
-          licença e se a peça é original ou réplica.
+          Conteúdo integral da visita 3D em formato de texto. Cada ponto apresenta contexto,
+          fonte, crédito, licença e indicação de original ou réplica.
         </p>
         <div id="catalogo-salas"></div>
       </div>
@@ -527,11 +500,11 @@
   </dialog>
 
 
-  <!-- PAUSA (RF11) -->
+  <!-- Pausa (RF11) -->
   <dialog id="pausa" aria-labelledby="pausa-titulo">
     <div class="janela">
       <h2 id="pausa-titulo">Visita pausada</h2>
-      <p>O áudio parou e nada se move. Continue quando quiser.</p>
+      <p>O áudio e os movimentos foram interrompidos.</p>
       <div class="janela-acoes">
         <button class="botao-principal" type="button" data-fechar>Continuar a visita</button>
       </div>
@@ -539,18 +512,18 @@
   </dialog>
 
 
-  <!-- ENCERRAMENTO (cena 8 do storyboard, transição T06) -->
+  <!-- Encerramento (cena 8 do storyboard, T06) -->
   <dialog id="encerramento" aria-labelledby="encerramento-titulo">
     <div class="janela">
-      <h2 id="encerramento-titulo">Obrigado pela visita</h2>
-      <p>Quer voltar a alguma sala antes de sair?</p>
+      <h2 id="encerramento-titulo">Fim da visita</h2>
+      <p>Para revisitar uma sala, escolha abaixo.</p>
       <ol id="encerramento-mapa" class="mapa-lista"></ol>
 
       <section class="creditos" aria-labelledby="creditos-titulo">
         <h3 id="creditos-titulo">Créditos</h3>
         <p>Projeto e desenvolvimento: Abel Maximo da Silva.</p>
         <p>Disciplina Aplicações e Experiências Imersivas, prof. Mykael Deolindo, 2026/2.</p>
-        <p>Feito com A-Frame 1.7.0 (licença MIT). Fontes Lora (SIL OFL 1.1) e DejaVu Sans.</p>
+        <p>A-Frame 1.7.0 (licença MIT). Fonte DejaVu Sans.</p>
         <p>Fontes, autorias e licenças do acervo: a definir pela curadoria.</p>
       </section>
 

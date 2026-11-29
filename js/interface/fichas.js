@@ -1,14 +1,7 @@
-/* =====================================================================
-   INTERFACE: fichas curatoriais
-   ---------------------------------------------------------------------
-   Monta o conteúdo de um ponto de interesse em HTML. A MESMA função é
-   usada pela ficha (painel lateral da visita 3D) e pelo catálogo, então
-   os dois mostram exatamente o mesmo conteúdo (RF06, RF07).
-
-   Segurança: o conteúdo é inserido com textContent, nunca com innerHTML.
-   Assim, mesmo que um texto do acervo tenha "<script>", ele aparece como
-   texto e não é executado (prevenção de XSS, OWASP A03).
-   ===================================================================== */
+/* Interface: fichas dos pontos de interesse (RF06, T04)
+   A mesma função monta a ficha da visita 3D e os itens do catálogo, então
+   os dois exibem o mesmo conteúdo (RF07). O conteúdo é inserido com
+   textContent, nunca com innerHTML, o que evita injeção de código (XSS). */
 
 var MUSEU = window.MUSEU = window.MUSEU || {};
 MUSEU.interface = MUSEU.interface || {};
@@ -31,7 +24,7 @@ MUSEU.interface = MUSEU.interface || {};
     return elemento;
   }
 
-  /* Textos ainda não preenchidos ganham estilo "pendente" (itálico, tom suave). */
+  /* Textos ainda não preenchidos recebem o estilo "pendente". */
   function paragrafo (texto) {
     var pendente = /^A definir/i.test(texto);
     return el('p', { class: pendente ? 'pendente' : '', texto: texto });
@@ -52,9 +45,9 @@ MUSEU.interface = MUSEU.interface || {};
       var midia = poi.midia[tipo];
       if (midia && midia.disponivel) {
         new Audio(midia.arquivo).play();
-        resultado = { ok: true, mensagem: 'Tocando.' };
+        resultado = { ok: true, mensagem: 'Reproduzindo.' };
       } else {
-        resultado = { ok: false, mensagem: 'Este áudio ainda não foi adicionado ao museu.' };
+        resultado = { ok: false, mensagem: 'Áudio ainda não disponível.' };
       }
     }
     status.textContent = resultado.mensagem;
@@ -87,7 +80,7 @@ MUSEU.interface = MUSEU.interface || {};
       secao.appendChild(botoes);
     }
 
-    // Vídeo com legendas (POI do vídeo documental). Só carrega ao dar play.
+    // Vídeo com legendas; só é carregado ao iniciar a reprodução.
     var video = poi.midia.video;
     if (video) {
       if (video.disponivel) {
@@ -95,7 +88,7 @@ MUSEU.interface = MUSEU.interface || {};
         player.appendChild(el('track', { kind: 'captions', srclang: 'pt', label: 'Português', src: video.legendas, default: '' }));
         secao.appendChild(player);
       } else {
-        secao.appendChild(el('p', { class: 'pendente', texto: 'O vídeo ainda não foi adicionado. Ele terá legendas em português.' }));
+        secao.appendChild(el('p', { class: 'pendente', texto: 'Vídeo ainda não disponível. Terá legendas em português.' }));
       }
     }
 
@@ -111,11 +104,7 @@ MUSEU.interface = MUSEU.interface || {};
     return secao;
   }
 
-  /* -------------------------------------------------------------------
-     Conteúdo completo de um POI.
-     opcoes.nivel: nível do título (2 na ficha, 4 no catálogo)
-     opcoes.modo:  'cena' (áudio posicional) ou 'catalogo'
-     ------------------------------------------------------------------- */
+  /* Conteúdo completo de um POI. opcoes.nivel: nível do título (2 na ficha, 4 no catálogo); opcoes.modo: cena ou catalogo. */
   MUSEU.interface.criarConteudoPoi = function (poi, opcoes) {
     var nivel = opcoes.nivel || 2;
     var sub = nivel + 1;
@@ -127,14 +116,10 @@ MUSEU.interface = MUSEU.interface || {};
     artigo.appendChild(el('h' + nivel, { class: 'poi-titulo', id: idTitulo, texto: poi.titulo }));
     artigo.appendChild(el('p', { class: 'poi-apresentacao', texto: poi.apresentacao }));
 
-    // Imagem (ou espaço reservado enquanto ela não existe)
-    if (poi.imagem && (poi.imagem.src || poi.imagem.alt)) {
+    // Imagem de apoio, exibida apenas quando definida no acervo.
+    if (poi.imagem && poi.imagem.src) {
       var figura = el('figure', { class: 'poi-imagem' });
-      if (poi.imagem.src) {
-        figura.appendChild(el('img', { src: poi.imagem.src, alt: poi.imagem.alt, loading: 'lazy' }));
-      } else {
-        figura.appendChild(el('div', { class: 'poi-imagem-pendente', texto: 'Imagem a definir pela curadoria.' }));
-      }
+      figura.appendChild(el('img', { src: poi.imagem.src, alt: poi.imagem.alt, loading: 'lazy' }));
       artigo.appendChild(figura);
     }
 
@@ -154,10 +139,7 @@ MUSEU.interface = MUSEU.interface || {};
     return artigo;
   };
 
-  /* -------------------------------------------------------------------
-     Ficha: painel lateral da visita 3D (transição T04).
-     Fecha com o botão "Fechar" ou com a tecla Escape (nativo do <dialog>).
-     ------------------------------------------------------------------- */
+  /* Ficha em painel lateral; fecha com o botão "Fechar" ou a tecla Esc. */
   MUSEU.interface.abrirFicha = function (poiId) {
     var poi = MUSEU.poi(poiId);
     var janela = document.getElementById('ficha');
@@ -181,8 +163,7 @@ MUSEU.interface = MUSEU.interface || {};
       if (video) { video.pause(); }
     });
 
-    // Clique em um POI na cena 3D -> abre a ficha.
-    // Dentro do óculos (modo VR) o HTML não aparece; lá quem mostra é o componente ficha-vr.
+    // No modo VR a ficha é exibida pelo componente ficha-vr.
     cena.addEventListener('ficha-solicitada', function (evento) {
       if (cena.is('vr-mode')) { return; }
       MUSEU.interface.abrirFicha(evento.detail.poi);

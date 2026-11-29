@@ -1,10 +1,6 @@
-/* =====================================================================
-   INTERFACE: catálogo textual (RF07, transição T05)
-   ---------------------------------------------------------------------
-   Mostra todo o acervo em texto, sem depender do 3D: atende quem usa
-   leitor de tela, quem não usa mouse e quem não pode abrir o WebGL.
-   O conteúdo de cada ponto é montado pela mesma função das fichas.
-   ===================================================================== */
+/* Interface: catálogo textual (RF07, T05)
+   Apresenta todo o acervo em texto, por sala, sem depender do 3D:
+   atende leitor de tela, navegação só por teclado e navegadores sem WebGL. */
 
 var MUSEU = window.MUSEU = window.MUSEU || {};
 MUSEU.interface = MUSEU.interface || {};
