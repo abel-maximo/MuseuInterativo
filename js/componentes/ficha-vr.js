@@ -1,17 +1,11 @@
-/* =====================================================================
-   COMPONENTE: ficha-vr
-   ---------------------------------------------------------------------
-   Dentro do óculos (modo VR) o HTML não aparece. Este componente mostra
-   uma versão 3D da ficha: um painel-museu que surge à frente do
-   visitante, com título, apresentação e fonte, e um botão "Fechar".
-
-   Fora do VR ele fica escondido e quem mostra a ficha é o HTML.
-   Uso: <a-entity id="ficha-vr" ficha-vr></a-entity>
-   ===================================================================== */
+/* Componente ficha-vr
+   No modo VR o HTML não aparece. Este componente mostra a ficha do POI
+   como um painel-museu à frente do visitante, com o botão "Fechar".
+   Fora do VR fica escondido e a ficha é exibida em HTML. */
 
 AFRAME.registerComponent('ficha-vr', {
   schema: {
-    distancia: { default: 1.4 } // metros à frente do visitante
+    distancia: { default: 1.4 } // metros
   },
 
   init: function () {
@@ -20,7 +14,6 @@ AFRAME.registerComponent('ficha-vr', {
       suporte: false, inclinacao: 0, alturaCentro: 0, largura: 1.2, altura: 0.9
     });
 
-    // Botão "Fechar" abaixo do painel
     this.botao = document.createElement('a-entity');
     this.botao.setAttribute('position', '0 -0.6 0.02');
     var caixa = document.createElement('a-box');
@@ -28,11 +21,11 @@ AFRAME.registerComponent('ficha-vr', {
     caixa.setAttribute('width', 0.5);
     caixa.setAttribute('height', 0.16);
     caixa.setAttribute('depth', 0.03);
-    caixa.setAttribute('material', 'color: #e8892b; shader: flat');
+    caixa.setAttribute('material', 'color: #f2c230; shader: flat');
     var rotulo = document.createElement('a-entity');
     rotulo.setAttribute('mixin', 'texto-cena');
     rotulo.setAttribute('position', '0 0 0.02');
-    rotulo.setAttribute('text', { value: 'Fechar', align: 'center', color: '#231d17', width: 0.8, wrapCount: 12 });
+    rotulo.setAttribute('text', { value: 'Fechar', align: 'center', color: '#1e2124', width: 0.8, wrapCount: 12 });
     this.botao.appendChild(caixa);
     this.botao.appendChild(rotulo);
     this.el.appendChild(this.botao);
@@ -60,10 +53,10 @@ AFRAME.registerComponent('ficha-vr', {
       texto: poi.apresentacao + '\n\nFonte: ' + poi.fonte
     });
 
-    // Posiciona o painel à frente do olhar, na altura dos olhos, virado para o visitante.
+    // Painel à frente do olhar, na altura dos olhos, voltado para o visitante.
     var camera = document.getElementById('camera').object3D;
     camera.getWorldPosition(this.posicao);
-    camera.getWorldDirection(this.direcao); // no three.js, a câmera olha para -Z
+    camera.getWorldDirection(this.direcao);
     this.direcao.y = 0;
     this.direcao.normalize().multiplyScalar(-this.data.distancia);
     this.el.object3D.position.copy(this.posicao).add(this.direcao);
@@ -78,7 +71,6 @@ AFRAME.registerComponent('ficha-vr', {
     this.alternarClique(false);
   },
 
-  /* O botão só é clicável enquanto a ficha está visível. */
   alternarClique: function (ativo) {
     this.caixa.classList.toggle('clicavel', ativo);
     this.caixa.classList.toggle('clicavel-inativo', !ativo);

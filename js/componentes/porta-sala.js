@@ -1,31 +1,16 @@
-/* =====================================================================
-   COMPONENTE: porta-sala
-   ---------------------------------------------------------------------
-   Transforma uma porta (ou um botão 3D) em passagem para outra sala.
+/* Componente porta-sala (portal entre ambientes)
+   Faz de uma porta, botão 3D ou linha do mapa uma passagem para outra sala.
+   No clique, a folha gira na dobradiça (.dobradica), a tela escurece e o
+   sistema estado-visita leva o visitante à sala de destino (T02, T03).
+   Sem dobradiça, ou com "trocar de sala sem animação", a troca é direta.
 
-   Ao clicar em qualquer parte clicável da porta:
-   1. a folha gira na dobradiça e a porta abre (mostra a passagem escura);
-   2. a tela escurece por um instante (componente estado-visita);
-   3. o visitante aparece dentro da sala de destino;
-   4. a porta volta a ficar fechada, pronta para a próxima vez.
-
-   Com a preferência "trocar de sala sem animação" ligada, ou em
-   entidades sem dobradiça (botões e linhas do mapa), a troca é direta.
-
-   Ao passar o cursor, a porta clareia um pouco e a interface mostra
-   "Clique para entrar: <sala>" (evento 'porta-em-foco').
-
-   Uso:
-   <a-entity porta-sala="destino: arquitetura" position="-4.5 0 -9.94">
-     <a-entity class="dobradica"> folha e maçaneta </a-entity> ...
-   </a-entity>
-   ===================================================================== */
+   Uso: <a-entity porta-sala="destino: arquitetura"> ... </a-entity> */
 
 AFRAME.registerComponent('porta-sala', {
   schema: {
     destino: { type: 'string' },
-    anguloAbertura: { default: -100 }, // negativo: abre para o lado do visitante
-    duracaoAbertura: { default: 550 }  // ms
+    anguloAbertura: { default: -100 },
+    duracaoAbertura: { default: 550 } // ms
   },
 
   init: function () {
@@ -52,7 +37,7 @@ AFRAME.registerComponent('porta-sala', {
   },
 
   aoEntrar: function () {
-    this.definirDestaque(0.18);
+    this.definirDestaque(0.2);
     var sala = MUSEU.salas[this.data.destino];
     this.el.sceneEl.emit('porta-em-foco', { destino: this.data.destino, nome: sala ? sala.nome : '' });
   },
@@ -62,13 +47,13 @@ AFRAME.registerComponent('porta-sala', {
     this.el.sceneEl.emit('porta-sem-foco', { destino: this.data.destino });
   },
 
-  /* Clareia a folha (ou o botão) quando o cursor está em cima. */
+  /* Clareia as partes clicáveis enquanto o cursor está sobre elas. */
   definirDestaque: function (intensidade) {
     var alvos = this.el.querySelectorAll('.clicavel, .clicavel-inativo');
     for (var i = 0; i < alvos.length; i++) {
       var malha = alvos[i].getObject3D('mesh');
       if (malha && malha.material && malha.material.emissive) {
-        malha.material.emissive.setRGB(intensidade, intensidade * 0.85, intensidade * 0.6);
+        malha.material.emissive.setRGB(intensidade, intensidade * 0.9, intensidade * 0.6);
       }
     }
   },
@@ -78,13 +63,11 @@ AFRAME.registerComponent('porta-sala', {
     this.audio.bipConfirmacao();
     this.definirDestaque(0);
 
-    var semAnimacao = !this.dobradica || this.estado.preferencias.trocaInstantanea;
-    if (semAnimacao) {
+    if (!this.dobradica || this.estado.preferencias.trocaInstantanea) {
       this.estado.irPara(this.data.destino);
       return;
     }
 
-    // Abre a porta e, ao terminar, troca de sala.
     var self = this;
     this.abrindo = true;
     this.dobradica.setAttribute('animation__abrir', {
@@ -99,7 +82,7 @@ AFRAME.registerComponent('porta-sala', {
       self.dobradica.removeEventListener('animationcomplete__abrir', aoAbrir);
       self.estado.irPara(self.data.destino);
 
-      // Fecha a porta depois que a tela escureceu (o visitante não vê).
+      // Fecha a porta enquanto a tela está escura.
       setTimeout(function () {
         self.dobradica.removeAttribute('animation__abrir');
         self.dobradica.object3D.rotation.set(0, 0, 0);

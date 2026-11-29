@@ -1,36 +1,25 @@
-/* =====================================================================
-   SISTEMA: audio-museu
-   ---------------------------------------------------------------------
-   Controla todo o som do museu:
-   - O áudio começa DESLIGADO e só toca quando o visitante pede (AP1 2.5),
-     para não atrapalhar quem usa leitor de tela.
-   - Toca um som por vez: pedir outro para o anterior.
-   - Na visita 3D, usa o <a-sound> posicional do POI (som "vem" do objeto).
-     No catálogo, usa um <audio> comum (sem posição).
-   - Emite um "bip" curto de confirmação, só se o visitante ligar essa opção.
+/* Sistema audio-museu
+   Controla o som da visita:
+   - o áudio começa desligado e só toca quando o visitante pede;
+   - toca um som por vez;
+   - na visita 3D usa o <a-sound> posicional do POI; no catálogo, um <audio> comum;
+   - emite um bipe curto de confirmação, apenas se o visitante ativar essa opção.
 
-   Eventos emitidos na cena:
-   - 'audio-iniciado'  detail: { poi, tipo }
-   - 'audio-parado'
-   ===================================================================== */
+   Eventos emitidos na cena: audio-iniciado, audio-parado. */
 
 AFRAME.registerSystem('audio-museu', {
   init: function () {
-    this.gatilhos = {};      // "P02:narracao" -> elemento <a-sound>
-    this.atual = null;       // { tipo: 'posicional' | 'html', el | audio }
-    this.contexto = null;    // AudioContext do bip (criado sob demanda)
+    this.gatilhos = {};   // "P02:narracao" -> <a-sound>
+    this.atual = null;
+    this.contexto = null; // AudioContext do bipe, criado sob demanda
   },
 
-  /* Chamado pelo componente gatilho-audio de cada <a-sound> */
   registrarGatilho: function (poiId, tipo, el) {
     this.gatilhos[poiId + ':' + tipo] = el;
   },
 
-  /* -------------------------------------------------------------------
-     Toca a mídia de um POI. tipo: 'narracao' | 'audiodescricao'.
-     modo: 'cena' (posicional) ou 'catalogo' (sem posição).
-     Retorna { ok, mensagem } para a interface mostrar o resultado.
-     ------------------------------------------------------------------- */
+  /* tipo: narracao | audiodescricao. modo: cena | catalogo.
+     Retorna { ok, mensagem } para a interface exibir. */
   tocar: function (poiId, tipo, modo) {
     var poi = MUSEU.poi(poiId);
     var midia = poi && poi.midia[tipo];
@@ -39,16 +28,15 @@ AFRAME.registerSystem('audio-museu', {
       return { ok: false, mensagem: 'Este ponto não tem esse tipo de áudio.' };
     }
     if (!midia.disponivel) {
-      return { ok: false, mensagem: 'Este áudio ainda não foi adicionado ao museu.' };
+      return { ok: false, mensagem: 'Áudio ainda não disponível.' };
     }
 
     this.parar();
 
     var gatilho = this.gatilhos[poiId + ':' + tipo];
     if (modo !== 'catalogo' && gatilho) {
-      // Define o arquivo só agora: nada é baixado antes de o visitante pedir.
       gatilho.setAttribute('sound', 'src', 'url(' + midia.arquivo + ')');
-      gatilho.components.sound.playSound(); // toca assim que terminar de carregar
+      gatilho.components.sound.playSound();
       this.atual = { tipo: 'posicional', el: gatilho };
     } else {
       var audio = new Audio(midia.arquivo);
@@ -59,7 +47,7 @@ AFRAME.registerSystem('audio-museu', {
     }
 
     this.el.emit('audio-iniciado', { poi: poiId, tipo: tipo });
-    return { ok: true, mensagem: 'Tocando. Use "Parar áudio" para interromper.' };
+    return { ok: true, mensagem: 'Reproduzindo. Use "Parar áudio" para interromper.' };
   },
 
   parar: function () {
@@ -73,10 +61,9 @@ AFRAME.registerSystem('audio-museu', {
     this.el.emit('audio-parado');
   },
 
-  /* Bip curto gerado por código (não precisa de arquivo de áudio). */
+  /* Bipe gerado com Web Audio, sem arquivo. */
   bipConfirmacao: function () {
-    var estado = this.el.systems['estado-visita'];
-    if (!estado.preferencias.somConfirmacao) { return; }
+    if (!this.el.systems['estado-visita'].preferencias.somConfirmacao) { return; }
 
     var Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) { return; }

@@ -1,20 +1,12 @@
-/* =====================================================================
-   COMPONENTE: sala-museu
-   ---------------------------------------------------------------------
-   Marca uma entidade como uma sala (ambiente) do museu.
+/* Componente sala-museu
+   Representa um ambiente do museu (A0 a A3).
+   - Registra a sala no sistema estado-visita.
+   - Com construir: true, monta piso, teto, paredes e rodapés com primitivas.
+     A parede do fundo recebe a cor de destaque da sala, para orientar o visitante.
+   - Mostra ou esconde a sala: só a sala atual fica visível e clicável.
 
-   O que faz:
-   1. Registra a sala no sistema estado-visita.
-   2. Se "construir: true", monta piso, teto, quatro paredes e rodapés
-      com primitivas (a mesma estrutura do museu-simples.html).
-   3. Liga e desliga a sala: só a sala atual fica visível e clicável.
-
-   Uso:
-   <a-entity sala-museu="id: arquitetura" position="-40 0 0"> ... </a-entity>
-
-   As coordenadas dos filhos são locais: z vai de -10 (parede do fundo)
-   a 2 (parede da frente), x de -7 a 7, altura de 0 a 4.5.
-   ===================================================================== */
+   Uso: <a-entity sala-museu="id: arquitetura; corFundo: #7f93a6" position="-40 0 0">
+   Coordenadas locais: x de -7 a 7, z de -10 (fundo) a 2 (frente), altura 4,5 m. */
 
 AFRAME.registerComponent('sala-museu', {
   schema: {
@@ -23,10 +15,10 @@ AFRAME.registerComponent('sala-museu', {
     largura: { default: 14 },
     profundidade: { default: 12 },
     altura: { default: 4.5 },
-    corParede: { type: 'color', default: '#8b867b' },
-    corParedeDireita: { type: 'color', default: '#75716a' },
-    corPiso: { type: 'color', default: '#7c6a54' },
-    corTeto: { type: 'color', default: '#e2ddd2' }
+    corParede: { type: 'color', default: '#dcdbd6' },
+    corFundo: { type: 'color', default: '#b9b6ae' },
+    corPiso: { type: 'color', default: '#7b746c' },
+    corTeto: { type: 'color', default: '#efefec' }
   },
 
   init: function () {
@@ -45,38 +37,25 @@ AFRAME.registerComponent('sala-museu', {
     var estrutura = document.createElement('a-entity');
     estrutura.setAttribute('class', 'estrutura-sala');
 
-    // TODO (AT01): trocar as primitivas abaixo pelo kit de ambiente em GLB:
-    //   <a-gltf-model src="#modelo-kit-ambiente"></a-gltf-model>
-    // TODO (AT03): aplicar texturas quando existirem, por exemplo:
-    //   material="src: #tex-piso; normalMap: #tex-piso-normal; repeat: 4 4"
     var partes = [
-      // piso e teto
-      { tipo: 'a-plane', pos: [0, 0, zMeio], rot: [-90, 0, 0], w: d.largura, h: d.profundidade,
-        mat: 'color: ' + d.corPiso + '; roughness: 0.9' },
-      { tipo: 'a-plane', pos: [0, d.altura, zMeio], rot: [90, 0, 0], w: d.largura, h: d.profundidade,
-        mat: 'color: ' + d.corTeto + '; roughness: 1' },
-      // paredes: fundo, esquerda, direita (tom mais escuro) e frente
-      { tipo: 'a-plane', pos: [0, meiaAltura, zFundo], rot: [0, 0, 0], w: d.largura, h: d.altura,
-        mat: 'color: ' + d.corParede + '; roughness: 1' },
-      { tipo: 'a-plane', pos: [-meiaLargura, meiaAltura, zMeio], rot: [0, 90, 0], w: d.profundidade, h: d.altura,
-        mat: 'color: ' + d.corParede + '; roughness: 1' },
-      { tipo: 'a-plane', pos: [meiaLargura, meiaAltura, zMeio], rot: [0, -90, 0], w: d.profundidade, h: d.altura,
-        mat: 'color: ' + d.corParedeDireita + '; roughness: 1' },
-      { tipo: 'a-plane', pos: [0, meiaAltura, zFrente], rot: [0, 180, 0], w: d.largura, h: d.altura,
-        mat: 'color: ' + d.corParede + '; roughness: 1' }
+      { pos: [0, 0, zMeio], rot: [-90, 0, 0], w: d.largura, h: d.profundidade, cor: d.corPiso, rug: 0.85 },
+      { pos: [0, d.altura, zMeio], rot: [90, 0, 0], w: d.largura, h: d.profundidade, cor: d.corTeto, rug: 1 },
+      { pos: [0, meiaAltura, zFundo], rot: [0, 0, 0], w: d.largura, h: d.altura, cor: d.corFundo, rug: 1 },
+      { pos: [-meiaLargura, meiaAltura, zMeio], rot: [0, 90, 0], w: d.profundidade, h: d.altura, cor: d.corParede, rug: 1 },
+      { pos: [meiaLargura, meiaAltura, zMeio], rot: [0, -90, 0], w: d.profundidade, h: d.altura, cor: d.corParede, rug: 1 },
+      { pos: [0, meiaAltura, zFrente], rot: [0, 180, 0], w: d.largura, h: d.altura, cor: d.corParede, rug: 1 }
     ];
 
     partes.forEach(function (p) {
-      var el = document.createElement(p.tipo);
+      var el = document.createElement('a-plane');
       el.setAttribute('position', p.pos.join(' '));
       el.setAttribute('rotation', p.rot.join(' '));
       el.setAttribute('width', p.w);
       el.setAttribute('height', p.h);
-      el.setAttribute('material', p.mat);
+      el.setAttribute('material', 'color: ' + p.cor + '; roughness: ' + p.rug + '; metalness: 0');
       estrutura.appendChild(el);
     });
 
-    // Rodapés: uma faixa escura entre piso e parede ajuda a ler o espaço.
     var rodapes = [
       { pos: [0, 0.075, zFundo + 0.02], rot: 0, w: d.largura },
       { pos: [-meiaLargura + 0.02, 0.075, zMeio], rot: 90, w: d.profundidade },
@@ -94,11 +73,10 @@ AFRAME.registerComponent('sala-museu', {
     this.el.insertBefore(estrutura, this.el.firstChild);
   },
 
-  /* Chamado pelo sistema estado-visita ao trocar de sala. */
+  /* Chamado pelo sistema estado-visita na troca de sala. */
   definirAtiva: function (ativa) {
     this.el.object3D.visible = ativa;
 
-    // Objetos de salas escondidas deixam de ser clicáveis.
     var de = ativa ? 'clicavel-inativo' : 'clicavel';
     var para = ativa ? 'clicavel' : 'clicavel-inativo';
     var itens = this.el.querySelectorAll('.' + de);

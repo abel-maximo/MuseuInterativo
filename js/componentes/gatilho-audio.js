@@ -1,17 +1,11 @@
-/* =====================================================================
-   COMPONENTE: gatilho-audio  (spatial audio trigger)
-   ---------------------------------------------------------------------
-   Liga um <a-sound> posicional a um ponto de interesse.
+/* Componente gatilho-audio (áudio espacial de um POI)
+   Configura um <a-sound> posicional e o registra no sistema audio-museu.
+   O <a-sound> fica sem arquivo no HTML: o sistema define o src só quando o
+   visitante pede para ouvir. Assim nada é baixado antes da hora e não há
+   erros enquanto os arquivos de áudio não existem.
 
-   O <a-sound> fica SEM arquivo ("src") no HTML de propósito:
-   - nada é baixado antes de o visitante pedir (carregamento mais rápido);
-   - não aparecem erros 404 enquanto os áudios não existem.
-   Quando o visitante clica em "Ouvir narração" na ficha, o sistema
-   audio-museu coloca o arquivo do acervo no <a-sound> e toca.
-
-   Uso:
-   <a-sound gatilho-audio="poi: P02; tipo: narracao" position="0 1.6 -5"></a-sound>
-   ===================================================================== */
+   Uso: <a-sound gatilho-audio="poi: P02; tipo: narracao" autoplay="false"></a-sound>
+   TODO: os caminhos esperados (assets/audio/pXX-narracao.mp3) estão em js/dados/acervo.js. */
 
 AFRAME.registerComponent('gatilho-audio', {
   schema: {
@@ -20,7 +14,6 @@ AFRAME.registerComponent('gatilho-audio', {
   },
 
   init: function () {
-    // Som posicional: diminui com a distância, como se viesse do objeto.
     this.el.setAttribute('sound', {
       autoplay: false,
       positional: true,

@@ -1,33 +1,28 @@
-/* =====================================================================
-   COMPONENTE: ponto-interesse  (hotspot de um POI)
-   ---------------------------------------------------------------------
-   Cria o marcador laranja de um ponto de interesse e cuida da interação:
-   - esfera laranja + anel pulsando + nome do ponto logo acima;
-   - ao passar o cursor (mouseenter): marcador cresce e brilha;
-   - ao clicar (click) ou olhar fixo no HMD: abre a ficha do POI.
+/* Componente ponto-interesse (hotspot de um POI)
+   Cria o marcador de um ponto de interesse: esfera amarela emissiva,
+   anel com o componente pulsar, nome do ponto e uma luz pontual sobre a peça.
+   Ao passar o cursor, o marcador cresce; ao clicar, abre a ficha do POI.
 
-   O nome vem do acervo (js/dados/acervo.js), então basta informar o id:
-   <a-entity ponto-interesse="poi: P02" position="0 1.9 -5"></a-entity>
-
-   AP1 2.5: "hotspots grandes e com nome" facilitam o clique com o mouse.
-   ===================================================================== */
+   Uso: <a-entity ponto-interesse="poi: P02" position="0 2.1 -5"></a-entity>
+   O nome exibido vem de js/dados/acervo.js. */
 
 AFRAME.registerComponent('ponto-interesse', {
   schema: {
     poi: { type: 'string' },
-    cor: { type: 'color', default: '#e8892b' },
+    cor: { type: 'color', default: '#f2c230' },
     raio: { default: 0.16 },
-    rotulo: { default: true },     // mostrar o nome acima do marcador
-    larguraRotulo: { default: 2.4 }
+    rotulo: { default: true },
+    larguraRotulo: { default: 2.4 },
+    luz: { default: true },
+    intensidadeLuz: { default: 0.9 }
   },
 
   init: function () {
-    var dados = MUSEU.poi(this.data.poi);
-    if (!dados) {
+    this.dados = MUSEU.poi(this.data.poi);
+    if (!this.dados) {
       console.warn('[ponto-interesse] POI não encontrado no acervo:', this.data.poi);
       return;
     }
-    this.dados = dados;
     this.estado = this.el.sceneEl.systems['estado-visita'];
     this.audio = this.el.sceneEl.systems['audio-museu'];
 
@@ -41,59 +36,55 @@ AFRAME.registerComponent('ponto-interesse', {
   criarVisual: function () {
     var d = this.data;
 
-    // Esfera: a área clicável principal.
     this.esfera = document.createElement('a-sphere');
     this.esfera.setAttribute('radius', d.raio);
-    this.esfera.setAttribute('segments-width', 16);   // poucos polígonos: é só um marcador
+    this.esfera.setAttribute('segments-width', 16);
     this.esfera.setAttribute('segments-height', 12);
     this.esfera.setAttribute('material',
-      'color: ' + d.cor + '; roughness: 0.4; emissive: ' + d.cor + '; emissiveIntensity: 0.25');
+      'color: ' + d.cor + '; roughness: 0.4; emissive: ' + d.cor + '; emissiveIntensity: 0.35');
     this.esfera.classList.add('clicavel');
-    this.esfera.dataset.poi = d.poi;
     this.el.appendChild(this.esfera);
 
-    // Anel ao redor: pulsa devagar para indicar "isto é clicável".
-    this.anel = document.createElement('a-ring');
-    this.anel.setAttribute('radius-inner', d.raio * 1.35);
-    this.anel.setAttribute('radius-outer', d.raio * 1.55);
-    this.anel.setAttribute('segments-theta', 32);
-    this.anel.setAttribute('segments-phi', 1);   // anel plano: 1 faixa basta (o padrão 10 gera 10x mais triângulos)
-    this.anel.setAttribute('material',
-      'color: ' + d.cor + '; opacity: 0.75; transparent: true; side: double; shader: flat');
-    this.anel.classList.add('clicavel');
-    if (!this.estado.preferencias.trocaInstantanea) {
-      this.anel.setAttribute('animation__pulso',
-        'property: scale; from: 1 1 1; to: 1.2 1.2 1.2; dir: alternate; loop: true; dur: 1400; easing: easeInOutSine');
-    }
-    this.el.appendChild(this.anel);
+    var anel = document.createElement('a-ring');
+    anel.setAttribute('radius-inner', d.raio * 1.35);
+    anel.setAttribute('radius-outer', d.raio * 1.55);
+    anel.setAttribute('segments-theta', 32);
+    anel.setAttribute('segments-phi', 1);
+    anel.setAttribute('material', 'color: ' + d.cor + '; side: double; shader: flat');
+    anel.setAttribute('pulsar', '');
+    anel.classList.add('clicavel');
+    this.el.appendChild(anel);
 
-    // Nome do ponto (com acentos, graças à fonte MSDF do projeto).
     if (d.rotulo) {
-      this.textoRotulo = document.createElement('a-entity');
-      this.textoRotulo.setAttribute('mixin', 'texto-cena');
-      this.textoRotulo.setAttribute('text', {
-        value: this.dados.rotulo,
-        align: 'center',
-        width: d.larguraRotulo,
-        color: '#efe6d4'
-      });
-      this.textoRotulo.setAttribute('position', '0 ' + (d.raio + 0.18) + ' 0');
-      this.el.appendChild(this.textoRotulo);
-
-      // Fundo escuro atrás do nome: garante contraste em qualquer parede.
+      var y = d.raio + 0.18;
       var fundo = document.createElement('a-plane');
       fundo.setAttribute('width', Math.max(0.5, this.dados.rotulo.length * 0.075 + 0.2));
       fundo.setAttribute('height', 0.17);
-      fundo.setAttribute('position', '0 ' + (d.raio + 0.18) + ' -0.005');
-      fundo.setAttribute('material', 'color: #231d17; opacity: 0.85; transparent: true; shader: flat');
+      fundo.setAttribute('position', '0 ' + y + ' -0.005');
+      fundo.setAttribute('material', 'color: #1e2124; shader: flat');
       fundo.classList.add('clicavel');
       this.el.appendChild(fundo);
+
+      var texto = document.createElement('a-entity');
+      texto.setAttribute('mixin', 'texto-cena');
+      texto.setAttribute('text', { value: this.dados.rotulo, align: 'center', width: d.larguraRotulo, color: '#f3f3f0' });
+      texto.setAttribute('position', '0 ' + y + ' 0');
+      this.el.appendChild(texto);
+    }
+
+    // Luz de destaque acima e à frente do marcador, voltada para a peça.
+    if (d.luz) {
+      var luz = document.createElement('a-entity');
+      luz.setAttribute('light', {
+        type: 'point', color: '#fff3dc', intensity: d.intensidadeLuz, distance: 5, decay: 1.5
+      });
+      luz.setAttribute('position', '0 0.6 0.8');
+      this.el.appendChild(luz);
     }
   },
 
   play: function () {
     if (!this.dados) { return; }
-    // click/mouseenter disparados em qualquer filho sobem até esta entidade.
     this.el.addEventListener('mouseenter', this.aoEntrar);
     this.el.addEventListener('mouseleave', this.aoSair);
     this.el.addEventListener('click', this.aoClicar);
@@ -105,16 +96,15 @@ AFRAME.registerComponent('ponto-interesse', {
     this.el.removeEventListener('click', this.aoClicar);
   },
 
-  /* Feedback visual: o marcador cresce e brilha mais. */
   aoEntrar: function () {
     this.esfera.object3D.scale.setScalar(1.25);
-    this.esfera.setAttribute('material', 'emissiveIntensity', 0.6);
+    this.esfera.setAttribute('material', 'emissiveIntensity', 0.7);
     this.el.sceneEl.emit('poi-em-foco', { poi: this.data.poi, titulo: this.dados.titulo });
   },
 
   aoSair: function () {
     this.esfera.object3D.scale.setScalar(1);
-    this.esfera.setAttribute('material', 'emissiveIntensity', 0.25);
+    this.esfera.setAttribute('material', 'emissiveIntensity', 0.35);
     this.el.sceneEl.emit('poi-sem-foco', { poi: this.data.poi });
   },
 
