@@ -1,52 +1,12 @@
-# ------------------------------------------------------------
-# Arquivos de ferramentas de IA (Claude e similares)
-# Mantém fora do repositório qualquer configuração, sessão ou
-# anotação local gerada por assistentes de código.
-# ------------------------------------------------------------
-.claude/
-.claude-*
-CLAUDE.md
-CLAUDE.local.md
-*.claude.md
-.anthropic/
-.cursor/
-.aider*
-.copilot/
-
-# ------------------------------------------------------------
 # Sistema operacional
-# ------------------------------------------------------------
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# ------------------------------------------------------------
-# Editores e IDEs
-# ------------------------------------------------------------
+# Editores
 .vscode/
 .idea/
-*.swp
-*~
 
-# ------------------------------------------------------------
-# Dependências e builds locais (o projeto não usa build,
-# mas ferramentas como "npx serve" podem criar estas pastas)
-# ------------------------------------------------------------
+# Dependências e temporários
 node_modules/
-dist/
-.cache/
 *.log
-
-# ------------------------------------------------------------
-# Arquivos de trabalho de mídia (originais pesados).
-# Só as versões otimizadas entram em assets/.
-# ------------------------------------------------------------
-*.blend
-*.blend1
-*.psd
-*.kra
-*.xcf
-**/originais/
-
-# Capturas de tela e gravações temporárias dos testes
-validacao/capturas-temporarias/
