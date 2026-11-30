@@ -1,12 +1,4 @@
-/* Componente obra-escultura
-   Monta uma escultura abstrata com primitivas (esfera, cilindro, cone e
-   toro) sobre um pedestal. As formas são ilustrativas e não representam
-   peças reais do acervo.
-
-   Uso:
-   <a-entity obra-escultura="tipo: coluna; cor: #8a9096" position="..."></a-entity>
-
-   tipo: coluna | anel | equilibrio */
+/* Escultura abstrata feita com primitivas sobre pedestal. */
 
 AFRAME.registerComponent('obra-escultura', {
   schema: {

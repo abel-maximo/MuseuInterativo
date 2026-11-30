@@ -1,7 +1,4 @@
-/* Componente ficha-vr
-   No modo VR o HTML não aparece. Este componente mostra a ficha do POI
-   como um painel-museu à frente do visitante, com o botão "Fechar".
-   Fora do VR fica escondido e a ficha é exibida em HTML. */
+/* Exibe a ficha do ponto de interesse em 3D no modo VR. */
 
 AFRAME.registerComponent('ficha-vr', {
   schema: {
@@ -50,10 +47,10 @@ AFRAME.registerComponent('ficha-vr', {
     this.el.setAttribute('painel-museu', {
       titulo: poi.titulo,
       subtitulo: MUSEU.salas[poi.sala].nome,
-      texto: poi.apresentacao + '\n\nFonte: ' + poi.fonte
+      texto: poi.descricao
     });
 
-    // Painel à frente do olhar, na altura dos olhos, voltado para o visitante.
+    // Posiciona à frente do visitante
     var camera = document.getElementById('camera').object3D;
     camera.getWorldPosition(this.posicao);
     camera.getWorldDirection(this.direcao);

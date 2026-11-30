@@ -1,10 +1,4 @@
-/* Componente ponto-interesse (hotspot de um POI)
-   Cria o marcador de um ponto de interesse: esfera amarela emissiva,
-   anel com o componente pulsar, nome do ponto e uma luz pontual sobre a peça.
-   Ao passar o cursor, o marcador cresce; ao clicar, abre a ficha do POI.
-
-   Uso: <a-entity ponto-interesse="poi: P02" position="0 2.1 -5"></a-entity>
-   O nome exibido vem de js/dados/acervo.js. */
+/* Marcador clicável de um ponto de interesse, com nome e luz própria. */
 
 AFRAME.registerComponent('ponto-interesse', {
   schema: {
@@ -24,7 +18,6 @@ AFRAME.registerComponent('ponto-interesse', {
       return;
     }
     this.estado = this.el.sceneEl.systems['estado-visita'];
-    this.audio = this.el.sceneEl.systems['audio-museu'];
 
     this.criarVisual();
 
@@ -72,7 +65,7 @@ AFRAME.registerComponent('ponto-interesse', {
       this.el.appendChild(texto);
     }
 
-    // Luz de destaque acima e à frente do marcador, voltada para a peça.
+    // Luz de destaque
     if (d.luz) {
       var luz = document.createElement('a-entity');
       luz.setAttribute('light', {
@@ -109,7 +102,18 @@ AFRAME.registerComponent('ponto-interesse', {
   },
 
   aoClicar: function () {
-    this.audio.bipConfirmacao();
     this.estado.abrirFicha(this.data.poi, 'cena');
+  }
+});
+
+/* Abre a ficha de um ponto ao clicar na entidade (ex.: tela do vídeo). */
+AFRAME.registerComponent('abre-ficha', {
+  schema: { poi: { type: 'string' } },
+
+  init: function () {
+    var self = this;
+    this.el.addEventListener('click', function () {
+      self.el.sceneEl.systems['estado-visita'].abrirFicha(self.data.poi, 'cena');
+    });
   }
 });

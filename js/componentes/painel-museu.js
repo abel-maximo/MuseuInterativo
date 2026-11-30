@@ -1,11 +1,4 @@
-/* Componente painel-museu
-   Painel de leitura padronizado: moldura de aço, fundo grafite, título,
-   subtítulo, linha divisória e texto. Pode ter pedestal (suporte: true)
-   ou ficar fixo na parede (suporte: false).
-
-   Uso:
-   <a-entity painel-museu="titulo: Conservação; subtitulo: ...; texto: ..."></a-entity>
-   Alterar titulo, subtitulo ou texto com setAttribute atualiza o painel. */
+/* Painel informativo com moldura, título, subtítulo e texto. */
 
 AFRAME.registerComponent('painel-museu', {
   schema: {
@@ -15,8 +8,8 @@ AFRAME.registerComponent('painel-museu', {
     largura: { default: 1.6 },
     altura: { default: 1.0 },
     suporte: { default: true },
-    alturaCentro: { default: 1.45 }, // altura de leitura confortável em pé
-    inclinacao: { default: -8 }      // graus, inclinado para trás
+    alturaCentro: { default: 1.45 },
+    inclinacao: { default: -8 } // graus
   },
 
   init: function () {

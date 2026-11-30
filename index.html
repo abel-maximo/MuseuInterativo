@@ -13,12 +13,12 @@
 
   <!-- Dados -->
   <script src="js/dados/acervo.js"></script>
+  <script src="js/dados/fonte-cena.js"></script>
 
-  <!-- ECS: sistemas -->
+  <!-- Sistemas -->
   <script src="js/sistemas/estado-visita.js"></script>
-  <script src="js/sistemas/audio-museu.js"></script>
 
-  <!-- ECS: shader e componentes -->
+  <!-- Componentes -->
   <script src="js/shaders/ceu-gradiente.js"></script>
   <script src="js/componentes/sala-museu.js"></script>
   <script src="js/componentes/painel-museu.js"></script>
@@ -27,24 +27,25 @@
   <script src="js/componentes/obra-quadro.js"></script>
   <script src="js/componentes/obra-escultura.js"></script>
   <script src="js/componentes/porta-sala.js"></script>
-  <script src="js/componentes/gatilho-audio.js"></script>
   <script src="js/componentes/controle-navegacao.js"></script>
   <script src="js/componentes/controle-maos.js"></script>
   <script src="js/componentes/ficha-vr.js"></script>
   <script src="js/componentes/medidor-desempenho.js"></script>
 
-  <!-- Interface HTML -->
+  <!-- Interface -->
+  <script src="js/interface/musica.js"></script>
   <script src="js/interface/fichas.js"></script>
   <script src="js/interface/catalogo.js"></script>
   <script src="js/interface/interface.js"></script>
 </head>
 <body>
 
-  <!-- Barra superior. Vem antes da cena para ser o primeiro grupo na ordem do Tab. -->
+  <!-- Barra superior -->
   <header id="barra" class="barra" hidden>
     <p class="barra-local" aria-live="polite">Você está em <strong id="local-atual">Átrio</strong></p>
     <nav class="barra-acoes" aria-label="Controles da visita">
       <button id="btn-voltar-atrio" type="button" hidden>Voltar ao Átrio</button>
+      <button id="btn-musica" type="button" aria-pressed="true">Música: <span>ligada</span></button>
       <button id="btn-mapa" type="button" aria-keyshortcuts="M">Mapa <kbd aria-hidden="true">M</kbd></button>
       <button id="btn-catalogo" type="button" aria-keyshortcuts="C">Catálogo <kbd aria-hidden="true">C</kbd></button>
       <button id="btn-ajuda" type="button" aria-keyshortcuts="H">Ajuda <kbd aria-hidden="true">H</kbd></button>
@@ -53,13 +54,12 @@
     </nav>
   </header>
 
-  <!-- ================================================================
-       CENA 3D
-       ================================================================ -->
+  <!-- Cena 3D -->
   <a-scene background="color: #cfd2d4" renderer="antialias: true" loading-screen="enabled: false" medidor-desempenho>
 
     <a-assets>
-      <a-mixin id="texto-cena" text="font: fontes/dejavu-sans-sdf.json; shader: sdf"></a-mixin>
+      <a-mixin id="texto-cena"></a-mixin>
+      <script>document.getElementById('texto-cena').setAttribute('text', MUSEU.fonteCena);</script>
       <a-mixin id="rodape"   geometry="primitive: box" material="color: #3a3d40; roughness: 0.7"></a-mixin>
       <a-mixin id="batente"  geometry="primitive: box; width: 1.9; height: 3.0; depth: 0.12" material="color: #2e3236; roughness: 0.6"></a-mixin>
       <a-mixin id="passagem" geometry="primitive: plane; width: 1.6; height: 2.8" material="color: #121416; shader: flat"></a-mixin>
@@ -68,19 +68,23 @@
       <a-mixin id="placa"    geometry="primitive: box; width: 1.9; height: 0.38; depth: 0.04" material="color: #24282c; roughness: 0.6"></a-mixin>
       <a-mixin id="aco"      material="color: #8a9096; metalness: 0.6; roughness: 0.35"></a-mixin>
       <a-mixin id="pedestal" geometry="primitive: box; width: 0.8; height: 1.0; depth: 0.8" material="color: #e4e3df; roughness: 0.9"></a-mixin>
+      <a-mixin id="parede-branca" material="color: #f2efe8; roughness: 0.85"></a-mixin>
+      <a-mixin id="telha"    material="color: #a0522d; roughness: 0.8"></a-mixin>
+      <a-mixin id="vao"      geometry="primitive: plane" material="color: #3b2f2a; shader: flat"></a-mixin>
+      <a-mixin id="madeira"  material="color: #7a5c42; roughness: 0.9"></a-mixin>
+      <a-mixin id="copa"     geometry="primitive: sphere; segmentsWidth: 10; segmentsHeight: 8" material="color: #5c7d4f; roughness: 1"></a-mixin>
     </a-assets>
 
-    <!-- Iluminação geral; cada POI tem a sua luz pontual (componente ponto-interesse) -->
+    <!-- Iluminação -->
     <a-entity light="type: ambient; color: #ffffff; intensity: 0.9"></a-entity>
     <a-entity light="type: directional; color: #ffffff; intensity: 0.6" position="2 6 4"></a-entity>
 
-
-    <!-- ============================ A0 · ÁTRIO ============================ -->
+    <!-- Átrio -->
     <a-entity id="sala-atrio" sala-museu="id: atrio; corFundo: #b9b6ae" position="0 0 0">
 
       <a-entity light="type: point; color: #ffffff; intensity: 0.5; distance: 12; decay: 1.5" position="0 4.2 -6"></a-entity>
 
-      <!-- Portas: batente > passagem > dobradiça (folha e maçaneta) > placa -->
+      <!-- Portas -->
       <a-entity id="porta-arquitetura" porta-sala="destino: arquitetura" position="-4.5 0 -9.94">
         <a-entity mixin="batente" position="0 1.5 0"></a-entity>
         <a-entity mixin="passagem" position="0 1.4 0.065"></a-entity>
@@ -117,16 +121,14 @@
         </a-entity>
       </a-entity>
 
-      <!-- Mapa do museu (parede direita). Cada linha leva à sala (T02). -->
+      <!-- Mapa -->
       <a-entity id="mapa-atrio" position="6.95 2.2 -4.2" rotation="0 -90 0">
         <a-box mixin="aco" width="3.3" height="2.1" depth="0.03"></a-box>
         <a-box width="3.2" height="2.0" depth="0.04" material="color: #f3f3f0; roughness: 0.9"></a-box>
         <a-entity mixin="texto-cena" text="value: Mapa do museu; align: center; color: #1e2124; width: 4" position="0 0.72 0.03"></a-entity>
         <a-plane width="2.6" height="0.012" position="0 0.55 0.03" material="color: #8a9096; shader: flat"></a-plane>
-
         <a-circle radius="0.06" color="#f2c230" position="-1.25 0.32 0.03"></a-circle>
         <a-entity mixin="texto-cena" text="value: Átrio (você está aqui); anchor: left; color: #1e2124; width: 3.4" position="-1.1 0.32 0.03"></a-entity>
-
         <a-entity porta-sala="destino: arquitetura" position="0 0.02 0.03">
           <a-plane class="clicavel" width="2.8" height="0.24" material="color: #e2e3e0; shader: flat"></a-plane>
           <a-entity mixin="texto-cena" text="value: Arquitetura; anchor: left; color: #2b2f33; width: 3.4" position="-1.1 0 0.005"></a-entity>
@@ -141,20 +143,18 @@
         </a-entity>
       </a-entity>
 
-      <!-- P01 · Apresentação do recorte e das fontes -->
+      <!-- Apresentação -->
       <a-entity id="painel-apresentacao" position="-2.4 0 -2" rotation="0 40 0"
                 painel-museu="titulo: Museu Virtual Imersivo;
                               subtitulo: Patrimônio Histórico e Cultural;
-                              texto: Recorte do acervo e fontes consultadas: a definir pela curadoria.">
+                              texto: Arquitetura, objetos do cotidiano e práticas culturais do Brasil em quatro ambientes. Clique nos marcadores amarelos para ler sobre cada peça.">
         <a-entity ponto-interesse="poi: P01" position="0 2.2 0"></a-entity>
-        <!-- TODO: narração do P01 (placeholder, sem arquivo) -->
-        <a-sound gatilho-audio="poi: P01; tipo: narracao" autoplay="false" position="0 1.45 0"></a-sound>
       </a-entity>
 
-      <!-- Ambientação: quadros na parede esquerda e esculturas -->
-      <a-entity obra-quadro="largura: 1.3; altura: 0.95; motivo: blocos; legenda: Obra ilustrativa"
+      <!-- Ambientação -->
+      <a-entity obra-quadro="largura: 1.3; altura: 0.95; motivo: blocos; legenda: Composição geométrica"
                 position="-6.95 2.1 -4.6" rotation="0 90 0"></a-entity>
-      <a-entity obra-quadro="largura: 1.1; altura: 1.3; motivo: faixas; cores: #3d5470, #b9b6ae, #5c6b4f; legenda: Obra ilustrativa"
+      <a-entity obra-quadro="largura: 1.1; altura: 1.3; motivo: faixas; cores: #3d5470, #b9b6ae, #5c6b4f; legenda: Estudo de cores"
                 position="-6.95 2.2 -7.6" rotation="0 90 0"></a-entity>
       <a-entity obra-escultura="tipo: coluna; cor: #8a9096" position="-5.9 0 -9"></a-entity>
       <a-entity obra-escultura="tipo: anel; cor: #6b5a48; metalness: 0.2; roughness: 0.7" position="5.9 0 -0.6"></a-entity>
@@ -162,64 +162,122 @@
     </a-entity>
 
 
-    <!-- ========================== A1 · ARQUITETURA ========================== -->
+    <!-- Arquitetura -->
     <a-entity id="sala-arquitetura" sala-museu="id: arquitetura; corFundo: #7f93a6" position="-40 0 0">
 
       <a-entity mixin="placa" position="0 4 -9.96" geometry="width: 2.6">
         <a-entity mixin="texto-cena" text="value: Arquitetura; align: center; color: #f3f3f0; width: 2.4; wrapCount: 14" position="0 0 0.025"></a-entity>
       </a-entity>
 
-      <!-- P02 · Maquete: base, edifício com colunata e frontão, torre, anexos e árvores -->
+      <!-- Maquete -->
       <a-entity id="maquete" position="0 0 -5">
         <a-box width="1.6" height="0.9" depth="1.6" position="0 0.45 0" material="color: #e4e3df; roughness: 0.9"></a-box>
         <a-entity id="maquete-primitivas" position="0 0.9 0">
-          <a-box width="1.45" height="0.04" depth="1.2" position="0 0.02 0" material="color: #9aa38a; roughness: 1"></a-box>
-          <a-box width="0.5" height="0.02" depth="0.3" position="0 0.05 0.4" material="color: #c9c6bd; roughness: 1"></a-box>
-          <a-box width="0.8" height="0.36" depth="0.45" position="0 0.22 -0.1" material="color: #ecebe6; roughness: 0.8"></a-box>
-          <a-cone radius-bottom="0.5" radius-top="0" height="0.22" segments-radial="4" position="0 0.51 -0.1"
-                  rotation="0 45 0" scale="1.15 1 0.65" material="color: #7d6a5a; roughness: 0.8"></a-cone>
-          <a-box width="0.86" height="0.03" depth="0.08" position="0 0.415 0.15" material="color: #ecebe6"></a-box>
-          <a-cylinder radius="0.025" height="0.36" position="-0.3 0.22 0.15" segments-radial="8" material="color: #f5f5f2"></a-cylinder>
-          <a-cylinder radius="0.025" height="0.36" position="-0.1 0.22 0.15" segments-radial="8" material="color: #f5f5f2"></a-cylinder>
-          <a-cylinder radius="0.025" height="0.36" position="0.1 0.22 0.15" segments-radial="8" material="color: #f5f5f2"></a-cylinder>
-          <a-cylinder radius="0.025" height="0.36" position="0.3 0.22 0.15" segments-radial="8" material="color: #f5f5f2"></a-cylinder>
-          <a-box width="0.2" height="0.62" depth="0.2" position="0.52 0.35 -0.15" material="color: #dedcd5; roughness: 0.8"></a-box>
-          <a-cone radius-bottom="0.15" radius-top="0" height="0.2" segments-radial="4" position="0.52 0.76 -0.15"
-                  rotation="0 45 0" material="color: #7d6a5a; roughness: 0.8"></a-cone>
-          <a-box width="0.3" height="0.2" depth="0.3" position="-0.55 0.14 -0.3" material="color: #d8d4ca; roughness: 0.8"></a-box>
-          <a-box width="0.25" height="0.16" depth="0.25" position="-0.55 0.12 0.25" material="color: #d8d4ca; roughness: 0.8"></a-box>
-          <a-cylinder radius="0.012" height="0.1" position="0.45 0.09 0.4" segments-radial="6" material="color: #6b5a48"></a-cylinder>
-          <a-sphere radius="0.06" position="0.45 0.17 0.4" segments-width="10" segments-height="8" material="color: #5c6b4f; roughness: 1"></a-sphere>
-          <a-cylinder radius="0.012" height="0.1" position="0.58 0.09 0.28" segments-radial="6" material="color: #6b5a48"></a-cylinder>
-          <a-sphere radius="0.05" position="0.58 0.16 0.28" segments-width="10" segments-height="8" material="color: #5c6b4f; roughness: 1"></a-sphere>
+          <a-box width="1.5" height="0.03" depth="1.4" position="0 0.015 0" material="color: #8fa17a; roughness: 1"></a-box>
+          <a-box width="1.5" height="0.01" depth="0.14" position="0 0.035 0.6" material="color: #6e6a64; roughness: 1"></a-box>
+          <a-box width="0.7" height="0.01" depth="0.42" position="0 0.035 0.3" material="color: #cfc8b8; roughness: 1"></a-box>
+          <a-cylinder radius="0.06" height="0.02" position="0 0.045 0.3" segments-radial="16" material="color: #b9b6ae"></a-cylinder>
+          <a-cylinder radius="0.015" height="0.06" position="0 0.07 0.3" segments-radial="8" material="color: #b9b6ae"></a-cylinder>
+
+          <!-- Igreja -->
+          <a-entity position="0 0.03 -0.3">
+            <a-box mixin="parede-branca" width="0.42" height="0.3" depth="0.55" position="0 0.15 0"></a-box>
+            <a-box mixin="telha" width="0.27" height="0.02" depth="0.6" position="-0.105 0.37 0" rotation="0 0 35"></a-box>
+            <a-box mixin="telha" width="0.27" height="0.02" depth="0.6" position="0.105 0.37 0" rotation="0 0 -35"></a-box>
+            <a-triangle vertex-a="-0.21 0 0" vertex-b="0.21 0 0" vertex-c="0 0.15 0" position="0 0.3 0.277" material="color: #f2efe8; side: double"></a-triangle>
+            <a-box width="0.44" height="0.02" depth="0.02" position="0 0.3 0.28" material="color: #c9a35a; roughness: 0.8"></a-box>
+            <a-box mixin="vao" width="0.08" height="0.13" depth="0.001" position="0 0.065 0.276"></a-box>
+            <a-circle radius="0.04" position="0 0.13 0.277" material="color: #3b2f2a; shader: flat"></a-circle>
+            <a-plane mixin="vao" width="0.04" height="0.06" position="-0.11 0.21 0.277"></a-plane>
+            <a-plane mixin="vao" width="0.04" height="0.06" position="0.11 0.21 0.277"></a-plane>
+            <a-circle radius="0.025" position="0 0.37 0.278" material="color: #3b2f2a; shader: flat"></a-circle>
+            <a-entity position="-0.28 0 0.2">
+              <a-box mixin="parede-branca" width="0.13" height="0.52" depth="0.13" position="0 0.26 0"></a-box>
+              <a-plane mixin="vao" width="0.05" height="0.07" position="0 0.43 0.066"></a-plane>
+              <a-cone mixin="telha" radius-bottom="0.1" radius-top="0" height="0.15" segments-radial="4" position="0 0.595 0" rotation="0 45 0"></a-cone>
+              <a-box width="0.01" height="0.07" depth="0.01" position="0 0.7 0" material="color: #c9a35a"></a-box>
+              <a-box width="0.04" height="0.01" depth="0.01" position="0 0.71 0" material="color: #c9a35a"></a-box>
+            </a-entity>
+            <a-entity position="0.28 0 0.2">
+              <a-box mixin="parede-branca" width="0.13" height="0.52" depth="0.13" position="0 0.26 0"></a-box>
+              <a-plane mixin="vao" width="0.05" height="0.07" position="0 0.43 0.066"></a-plane>
+              <a-cone mixin="telha" radius-bottom="0.1" radius-top="0" height="0.15" segments-radial="4" position="0 0.595 0" rotation="0 45 0"></a-cone>
+              <a-box width="0.01" height="0.07" depth="0.01" position="0 0.7 0" material="color: #c9a35a"></a-box>
+              <a-box width="0.04" height="0.01" depth="0.01" position="0 0.71 0" material="color: #c9a35a"></a-box>
+            </a-entity>
+          </a-entity>
+
+          <!-- Casario -->
+          <a-entity position="-0.6 0.03 0.12">
+            <a-box width="0.2" height="0.15" depth="0.2" position="0 0.075 0" material="color: #efe9dc; roughness: 0.85"></a-box>
+            <a-box mixin="telha" width="0.125" height="0.015" depth="0.22" position="-0.05 0.175 0" rotation="0 0 30"></a-box>
+            <a-box mixin="telha" width="0.125" height="0.015" depth="0.22" position="0.05 0.175 0" rotation="0 0 -30"></a-box>
+            <a-plane mixin="vao" width="0.04" height="0.08" position="0 0.04 0.101"></a-plane>
+            <a-plane mixin="vao" width="0.035" height="0.04" position="-0.06 0.09 0.101"></a-plane>
+            <a-plane mixin="vao" width="0.035" height="0.04" position="0.06 0.09 0.101"></a-plane>
+          </a-entity>
+          <a-entity position="-0.38 0.03 0.12">
+            <a-box width="0.2" height="0.17" depth="0.2" position="0 0.085 0" material="color: #e3c36e; roughness: 0.85"></a-box>
+            <a-box mixin="telha" width="0.125" height="0.015" depth="0.22" position="-0.05 0.195 0" rotation="0 0 30"></a-box>
+            <a-box mixin="telha" width="0.125" height="0.015" depth="0.22" position="0.05 0.195 0" rotation="0 0 -30"></a-box>
+            <a-plane mixin="vao" width="0.04" height="0.08" position="0 0.04 0.101"></a-plane>
+            <a-plane mixin="vao" width="0.035" height="0.04" position="-0.06 0.11 0.101"></a-plane>
+            <a-plane mixin="vao" width="0.035" height="0.04" position="0.06 0.11 0.101"></a-plane>
+          </a-entity>
+          <a-entity position="0.38 0.03 0.12">
+            <a-box width="0.2" height="0.15" depth="0.2" position="0 0.075 0" material="color: #a9c2d3; roughness: 0.85"></a-box>
+            <a-box mixin="telha" width="0.125" height="0.015" depth="0.22" position="-0.05 0.175 0" rotation="0 0 30"></a-box>
+            <a-box mixin="telha" width="0.125" height="0.015" depth="0.22" position="0.05 0.175 0" rotation="0 0 -30"></a-box>
+            <a-plane mixin="vao" width="0.04" height="0.08" position="0 0.04 0.101"></a-plane>
+            <a-plane mixin="vao" width="0.035" height="0.04" position="-0.06 0.09 0.101"></a-plane>
+            <a-plane mixin="vao" width="0.035" height="0.04" position="0.06 0.09 0.101"></a-plane>
+          </a-entity>
+          <a-entity position="0.6 0.03 0.12">
+            <a-box width="0.2" height="0.17" depth="0.2" position="0 0.085 0" material="color: #e9a27a; roughness: 0.85"></a-box>
+            <a-box mixin="telha" width="0.125" height="0.015" depth="0.22" position="-0.05 0.195 0" rotation="0 0 30"></a-box>
+            <a-box mixin="telha" width="0.125" height="0.015" depth="0.22" position="0.05 0.195 0" rotation="0 0 -30"></a-box>
+            <a-plane mixin="vao" width="0.04" height="0.08" position="0 0.04 0.101"></a-plane>
+            <a-plane mixin="vao" width="0.035" height="0.04" position="-0.06 0.11 0.101"></a-plane>
+            <a-plane mixin="vao" width="0.035" height="0.04" position="0.06 0.11 0.101"></a-plane>
+          </a-entity>
+
+          <!-- Árvores -->
+          <a-entity position="-0.3 0.03 0.45">
+            <a-cylinder mixin="madeira" radius="0.012" height="0.08" position="0 0.04 0" segments-radial="6"></a-cylinder>
+            <a-entity mixin="copa" geometry="radius: 0.055" position="0 0.12 0"></a-entity>
+          </a-entity>
+          <a-entity position="0.3 0.03 0.45">
+            <a-cylinder mixin="madeira" radius="0.012" height="0.08" position="0 0.04 0" segments-radial="6"></a-cylinder>
+            <a-entity mixin="copa" geometry="radius: 0.055" position="0 0.12 0"></a-entity>
+          </a-entity>
+          <a-entity position="-0.6 0.03 -0.45">
+            <a-cylinder mixin="madeira" radius="0.012" height="0.1" position="0 0.05 0" segments-radial="6"></a-cylinder>
+            <a-entity mixin="copa" geometry="radius: 0.07" position="0 0.15 0"></a-entity>
+          </a-entity>
+          <a-entity position="0.6 0.03 -0.45">
+            <a-cylinder mixin="madeira" radius="0.012" height="0.1" position="0 0.05 0" segments-radial="6"></a-cylinder>
+            <a-entity mixin="copa" geometry="radius: 0.07" position="0 0.15 0"></a-entity>
+          </a-entity>
         </a-entity>
         <a-entity ponto-interesse="poi: P02" position="0 2.15 0"></a-entity>
-        <!-- TODO: narração do P02 (placeholder, sem arquivo) -->
-        <a-sound gatilho-audio="poi: P02; tipo: narracao" autoplay="false" position="0 1.3 0"></a-sound>
       </a-entity>
 
-      <!-- P03 · Imagem documental (quadro em primitivas) -->
-      <a-entity id="imagem-documental" position="-3.6 2.2 -9.95">
-        <a-entity obra-quadro="largura: 2.2; altura: 1.45; motivo: paisagem; corTela: #d9d4c7;
-                               cores: #6e675c, #a59d8c; corMoldura: #8a9096;
-                               legenda: Imagem documental (a definir)"></a-entity>
+      <!-- Pintura -->
+      <a-entity id="pintura" position="-3.6 2.2 -9.95">
+        <a-entity obra-quadro="largura: 2.2; altura: 1.45; motivo: paisagem; corMoldura: #6b5a48; legenda: Vista da cidade"></a-entity>
         <a-entity ponto-interesse="poi: P03" position="0 1.1 0.15"></a-entity>
-        <!-- TODO: narração do P03 (placeholder, sem arquivo) -->
-        <a-sound gatilho-audio="poi: P03; tipo: narracao" autoplay="false" position="0 -0.6 0.5"></a-sound>
       </a-entity>
 
-      <!-- P04 · Conservação -->
+      <!-- Conservação -->
       <a-entity id="painel-conservacao" position="3.6 0 -7.2" rotation="0 -25 0"
                 painel-museu="titulo: Conservação;
-                              subtitulo: Estado de conservação do bem;
-                              texto: Conteúdo a definir pela curadoria, com as fontes consultadas.">
+                              subtitulo: Cuidado com o patrimônio edificado;
+                              texto: Preservar um edifício histórico exige manutenção de telhados, fachadas e estruturas e o registro de cada intervenção.">
         <a-entity ponto-interesse="poi: P04" position="0 2.2 0"></a-entity>
-        <!-- TODO: narração do P04 (placeholder, sem arquivo) -->
-        <a-sound gatilho-audio="poi: P04; tipo: narracao" autoplay="false" position="0 1.45 0"></a-sound>
       </a-entity>
 
       <!-- Ambientação -->
-      <a-entity obra-quadro="largura: 1.6; altura: 1.0; motivo: faixas; cores: #4f6478, #dcdbd6, #7f93a6; legenda: Obra ilustrativa"
+      <a-entity obra-quadro="largura: 1.6; altura: 1.0; motivo: faixas; cores: #4f6478, #dcdbd6, #7f93a6; legenda: Estudo de cores"
                 position="6.95 2.1 -4" rotation="0 -90 0"></a-entity>
 
       <a-entity id="porta-volta-arquitetura" porta-sala="destino: atrio" position="-6.94 0 -2" rotation="0 90 0">
@@ -237,61 +295,91 @@
     </a-entity>
 
 
-    <!-- ======================= A2 · OBJETOS E MEMÓRIA ======================= -->
+    <!-- Objetos e memória -->
     <a-entity id="sala-objetos" sala-museu="id: objetos; corFundo: #8b9a7c" position="40 0 0">
 
       <a-entity mixin="placa" position="0 4 -9.96" geometry="width: 3.2">
         <a-entity mixin="texto-cena" text="value: Objetos e memória; align: center; color: #f3f3f0; width: 3; wrapCount: 18" position="0 0 0.025"></a-entity>
       </a-entity>
 
-      <!-- P05 · Utensílio: corpo bojudo (esfera), gargalo (cilindro) e borda (toro) -->
-      <a-entity id="utensilio" position="-2.5 0 -5.5">
+      <!-- Vaso de cerâmica -->
+      <a-entity id="vaso" position="-2.5 0 -5.5">
         <a-entity mixin="pedestal" position="0 0.5 0"></a-entity>
-        <a-entity id="utensilio-primitivas" position="0 1 0">
-          <a-cylinder radius="0.09" height="0.03" position="0 0.015 0" segments-radial="20" material="color: #8c5a3c; roughness: 0.9"></a-cylinder>
-          <a-sphere radius="0.17" position="0 0.17 0" scale="1 0.85 1" segments-width="24" segments-height="16" material="color: #9c6644; roughness: 0.85"></a-sphere>
-          <a-cylinder radius="0.07" height="0.14" position="0 0.36 0" segments-radial="20" open-ended="true" material="color: #9c6644; roughness: 0.85; side: double"></a-cylinder>
-          <a-torus radius="0.075" radius-tubular="0.012" position="0 0.43 0" rotation="90 0 0" segments-radial="8" segments-tubular="24" material="color: #7d4f33; roughness: 0.85"></a-torus>
+        <a-entity position="0 1 0">
+          <a-cylinder radius="0.1" height="0.03" position="0 0.015 0" segments-radial="24" material="color: #7d4f33; roughness: 0.9"></a-cylinder>
+          <a-sphere radius="0.18" position="0 0.18 0" scale="1 0.85 1" segments-width="28" segments-height="18" material="color: #a96a45; roughness: 0.85"></a-sphere>
+          <a-torus radius="0.165" radius-tubular="0.008" position="0 0.2 0" rotation="90 0 0" segments-radial="6" segments-tubular="40" material="color: #e7d2b0; roughness: 0.8"></a-torus>
+          <a-torus radius="0.15" radius-tubular="0.006" position="0 0.13 0" rotation="90 0 0" segments-radial="6" segments-tubular="40" material="color: #3b2f2a; roughness: 0.8"></a-torus>
+          <a-cone radius-bottom="0.1" radius-top="0.065" height="0.08" position="0 0.36 0" segments-radial="24" open-ended="true" material="color: #a96a45; roughness: 0.85; side: double"></a-cone>
+          <a-cylinder radius="0.065" height="0.06" position="0 0.43 0" segments-radial="24" open-ended="true" material="color: #a96a45; roughness: 0.85; side: double"></a-cylinder>
+          <a-torus radius="0.07" radius-tubular="0.012" position="0 0.46 0" rotation="90 0 0" segments-radial="8" segments-tubular="32" material="color: #8c5434; roughness: 0.85"></a-torus>
         </a-entity>
-        <a-entity ponto-interesse="poi: P05" position="0 1.85 0"></a-entity>
-        <!-- TODO: narração do P05 (placeholder, sem arquivo) -->
-        <a-sound gatilho-audio="poi: P05; tipo: narracao" autoplay="false" position="0 1.2 0"></a-sound>
+        <a-entity ponto-interesse="poi: P05" position="0 1.9 0"></a-entity>
       </a-entity>
 
-      <!-- P06 · Ferramenta: cabeça (caixa alongada) e cabo (cilindro) -->
-      <a-entity id="ferramenta" position="2.5 0 -5.5">
+      <!-- Enxada -->
+      <a-entity id="enxada" position="2.5 0 -5.5">
         <a-entity mixin="pedestal" position="0 0.5 0"></a-entity>
-        <a-entity id="ferramenta-primitivas" position="0 1 0" rotation="0 30 0">
-          <a-box width="0.5" height="0.06" depth="0.08" position="0 0.03 0" material="color: #3a3d40; roughness: 0.6"></a-box>
-          <a-entity position="0 0.2 0" rotation="0 0 25">
-            <a-cylinder radius="0.025" height="0.7" rotation="0 0 90" segments-radial="10" material="color: #7a5c42; roughness: 0.9"></a-cylinder>
-            <a-box width="0.09" height="0.22" depth="0.07" position="0.33 -0.06 0" material="color: #6e7276; metalness: 0.7; roughness: 0.4"></a-box>
+        <a-entity position="0 1 0" rotation="0 30 0">
+          <a-box mixin="madeira" width="0.05" height="0.08" depth="0.05" position="-0.2 0.04 0"></a-box>
+          <a-box mixin="madeira" width="0.05" height="0.08" depth="0.05" position="0.2 0.04 0"></a-box>
+          <a-entity position="0 0.1 0">
+            <a-cylinder mixin="madeira" radius="0.022" height="0.8" rotation="0 0 90" position="-0.05 0 0" segments-radial="12"></a-cylinder>
+            <a-sphere mixin="madeira" radius="0.024" position="-0.45 0 0" segments-width="10" segments-height="8"></a-sphere>
+            <a-cylinder radius="0.034" height="0.07" rotation="0 0 90" position="0.36 0 0" segments-radial="12" material="color: #55595d; metalness: 0.8; roughness: 0.4"></a-cylinder>
+            <a-box width="0.04" height="0.05" depth="0.04" position="0.38 0.04 0" material="color: #55595d; metalness: 0.8; roughness: 0.4"></a-box>
+            <a-box width="0.014" height="0.17" depth="0.22" position="0.38 0.14 0" material="color: #8a8f94; metalness: 0.7; roughness: 0.45"></a-box>
+            <a-box width="0.016" height="0.014" depth="0.22" position="0.38 0.225 0" material="color: #b8bcc0; metalness: 0.9; roughness: 0.25"></a-box>
           </a-entity>
         </a-entity>
         <a-entity ponto-interesse="poi: P06" position="0 1.75 0"></a-entity>
-        <!-- TODO: narração do P06 (placeholder, sem arquivo) -->
-        <a-sound gatilho-audio="poi: P06; tipo: narracao" autoplay="false" position="0 1.2 0"></a-sound>
       </a-entity>
 
-      <!-- P07 · Painel de relações -->
+      <!-- Pilão -->
+      <a-entity id="pilao" position="-4.6 0 -2.6">
+        <a-box mixin="madeira" width="0.6" height="0.05" depth="0.6" position="0 0.025 0" material="color: #5e4a39"></a-box>
+        <a-cylinder mixin="madeira" radius="0.13" height="0.3" position="0 0.2 0" segments-radial="24"></a-cylinder>
+        <a-cone mixin="madeira" radius-bottom="0.13" radius-top="0.17" height="0.08" position="0 0.39 0" segments-radial="24"></a-cone>
+        <a-cylinder mixin="madeira" radius="0.17" height="0.22" position="0 0.54 0" segments-radial="24"></a-cylinder>
+        <a-torus mixin="madeira" radius="0.16" radius-tubular="0.02" position="0 0.65 0" rotation="90 0 0" segments-radial="8" segments-tubular="32" material="color: #6b4f38"></a-torus>
+        <a-circle radius="0.15" position="0 0.651 0" rotation="-90 0 0" material="color: #2e241d; shader: flat"></a-circle>
+        <a-entity position="0.04 0.95 0" rotation="0 0 12">
+          <a-cylinder mixin="madeira" radius="0.028" height="0.85" segments-radial="12" material="color: #8a6a4c"></a-cylinder>
+          <a-sphere mixin="madeira" radius="0.04" position="0 0.42 0" segments-width="12" segments-height="8" material="color: #8a6a4c"></a-sphere>
+          <a-sphere mixin="madeira" radius="0.04" position="0 -0.42 0" segments-width="12" segments-height="8" material="color: #8a6a4c"></a-sphere>
+        </a-entity>
+        <a-entity ponto-interesse="poi: P10" position="0 1.7 0"></a-entity>
+      </a-entity>
+
+      <!-- Lamparina -->
+      <a-entity id="lamparina" position="4.6 0 -2.6">
+        <a-entity mixin="pedestal" position="0 0.5 0"></a-entity>
+        <a-entity position="0 1 0">
+          <a-cylinder radius="0.09" height="0.02" position="0 0.01 0" segments-radial="24" material="color: #5e6266; metalness: 0.7; roughness: 0.4"></a-cylinder>
+          <a-cylinder radius="0.07" height="0.11" position="0 0.075 0" segments-radial="24" material="color: #8c7a5b; metalness: 0.6; roughness: 0.35"></a-cylinder>
+          <a-cone radius-bottom="0.07" radius-top="0.02" height="0.05" position="0 0.155 0" segments-radial="24" material="color: #8c7a5b; metalness: 0.6; roughness: 0.35"></a-cone>
+          <a-cylinder radius="0.012" height="0.05" position="0 0.2 0" segments-radial="10" material="color: #5e6266; metalness: 0.7; roughness: 0.4"></a-cylinder>
+          <a-cone radius-bottom="0.018" radius-top="0" height="0.06" position="0 0.255 0" segments-radial="10" material="color: #ffcc66; emissive: #ffaa33; emissiveIntensity: 1; shader: flat"></a-cone>
+          <a-torus radius="0.05" radius-tubular="0.007" arc="180" position="0.07 0.075 0" rotation="0 0 -90" segments-radial="6" segments-tubular="20" material="color: #5e6266; metalness: 0.7; roughness: 0.4"></a-torus>
+        </a-entity>
+        <a-entity ponto-interesse="poi: P11" position="0 1.75 0"></a-entity>
+      </a-entity>
+
+      <!-- Usos e memória -->
       <a-entity id="painel-relacoes" position="0 0.6 -9.9"
                 painel-museu="titulo: Usos e memória;
-                              subtitulo: Relações entre os objetos e a memória;
-                              texto: Conteúdo a definir pela curadoria, com as fontes consultadas.;
+                              subtitulo: Os objetos e o cotidiano;
+                              texto: Objetos do cotidiano revelam modos de trabalhar, cozinhar e viver. Seus materiais e formas ajudam a compreender a memória de quem os utilizou.;
                               suporte: false; inclinacao: 0; largura: 2.4; altura: 1.2">
         <a-entity ponto-interesse="poi: P07" position="0 2.35 0.1"></a-entity>
-        <!-- TODO: narração do P07 (placeholder, sem arquivo) -->
-        <a-sound gatilho-audio="poi: P07; tipo: narracao" autoplay="false" position="0 1.45 0.5"></a-sound>
       </a-entity>
 
       <!-- Ambientação -->
       <a-entity obra-escultura="tipo: equilibrio; cor: #6e7276" position="5.6 0 -8.6"></a-entity>
-      <a-entity obra-quadro="largura: 1.2; altura: 0.9; motivo: blocos; cores: #5c6b4f, #b9b6ae, #9c6644; legenda: Obra ilustrativa"
-                position="6.95 2.1 -3.2" rotation="0 -90 0"></a-entity>
-      <a-entity obra-quadro="largura: 1.2; altura: 0.9; motivo: liso; corTela: #8b9a7c; legenda: Obra ilustrativa"
-                position="6.95 2.1 -6.4" rotation="0 -90 0"></a-entity>
+      <a-entity obra-quadro="largura: 1.2; altura: 0.9; motivo: blocos; cores: #5c6b4f, #b9b6ae, #9c6644; legenda: Composição geométrica"
+                position="6.95 2.1 -5.2" rotation="0 -90 0"></a-entity>
 
-      <a-entity id="porta-volta-objetos" porta-sala="destino: atrio" position="-6.94 0 -2" rotation="0 90 0">
+      <a-entity id="porta-volta-objetos" porta-sala="destino: atrio" position="-6.94 0 -6" rotation="0 90 0">
         <a-entity mixin="batente" position="0 1.5 0"></a-entity>
         <a-entity mixin="passagem" position="0 1.4 0.065"></a-entity>
         <a-entity class="dobradica" position="-0.8 0 0.1">
@@ -306,37 +394,30 @@
     </a-entity>
 
 
-    <!-- ================== A3 · LUGAR E PRÁTICAS CULTURAIS ==================
-         Observador fixo: o visitante só gira a vista (AP1, seção 2.5). -->
+    <!-- Lugar e práticas culturais -->
     <a-entity id="sala-praticas" sala-museu="id: praticas; construir: false" position="0 0 -60">
 
-      <!-- P08 · Panorama 360°: esfera invertida com gradiente de cor -->
+      <!-- Panorama 360° -->
       <a-entity id="ceu-praticas"
                 geometry="primitive: sphere; radius: 60; segmentsWidth: 32; segmentsHeight: 16"
                 material="shader: ceu-gradiente; corTopo: #6d8aa3; corHorizonte: #e3e5e3; corBase: #9a9488; side: back"></a-entity>
       <a-plane width="80" height="80" rotation="-90 0 0" position="0 -0.01 0" material="color: #8f8a80; roughness: 1"></a-plane>
-      <a-entity mixin="texto-cena" position="-2.6 1.36 -3.2"
-                text="value: Panorama 360° (placeholder); align: center; color: #2b2f33; width: 2.4"></a-entity>
-
       <a-entity ponto-interesse="poi: P08" position="-2.6 1.7 -3.2"></a-entity>
-      <!-- TODO: narração e audiodescrição do P08 (placeholder, sem arquivo) -->
-      <a-sound gatilho-audio="poi: P08; tipo: narracao" autoplay="false" position="0 1.6 0"></a-sound>
-      <a-sound gatilho-audio="poi: P08; tipo: audiodescricao" autoplay="false" position="0 1.6 0"></a-sound>
 
-      <!-- P09 · Vídeo: painel com moldura e texto provisório
-           TODO: vídeo placeholder; nenhum arquivo de vídeo é usado nesta versão -->
-      <a-entity id="painel-video" position="0 1.75 -4.2">
+      <!-- Vídeo documental -->
+      <a-entity id="painel-video" position="0 1.75 -4.2" abre-ficha="poi: P09">
         <a-box mixin="aco" width="3.34" height="1.94" depth="0.04" position="0 0 -0.03"></a-box>
-        <a-plane width="3.2" height="1.8" material="color: #1e2124; shader: flat"></a-plane>
-        <a-text value="Vídeo — placeholder" align="center" color="#f3f3f0" width="3"
-                font="fontes/dejavu-sans-sdf.json" shader="sdf" position="0 0 0.01"></a-text>
+        <a-plane class="clicavel" width="3.2" height="1.8" material="color: #1e2124; shader: flat"></a-plane>
+        <a-circle class="clicavel" radius="0.3" position="0 0.2 0.01" material="color: #2b2f33; shader: flat"></a-circle>
+        <a-triangle class="clicavel" vertex-a="-0.1 0.15 0" vertex-b="-0.1 -0.15 0" vertex-c="0.17 0 0" position="0 0.2 0.02" material="color: #f2c230; shader: flat"></a-triangle>
+        <a-entity mixin="texto-cena" position="0 -0.38 0.02"
+                  text="value: 500 Anos em 25 Minutos: Toda a História do Brasil; align: center; color: #f3f3f0; width: 2.8; wrapCount: 34"></a-entity>
+        <a-entity mixin="texto-cena" position="0 -0.62 0.02"
+                  text="value: Clique para assistir; align: center; color: #f2c230; width: 2"></a-entity>
         <a-entity ponto-interesse="poi: P09" position="0 1.25 0"></a-entity>
-        <!-- TODO: narração e audiodescrição do P09 (placeholder, sem arquivo) -->
-        <a-sound gatilho-audio="poi: P09; tipo: narracao" autoplay="false" position="0 0 0.2"></a-sound>
-        <a-sound gatilho-audio="poi: P09; tipo: audiodescricao" autoplay="false" position="0 0 0.2"></a-sound>
       </a-entity>
 
-      <!-- Voltar ao Átrio (a sala não tem paredes nem portas) -->
+      <!-- Voltar ao Átrio -->
       <a-entity id="botao-volta-praticas" porta-sala="destino: atrio" position="2.7 1.15 -3.1" rotation="0 -35 0">
         <a-box mixin="aco" class="clicavel" width="1.5" height="0.44" depth="0.04"></a-box>
         <a-box class="clicavel" width="1.42" height="0.36" depth="0.05" material="color: #24282c; roughness: 0.6"></a-box>
@@ -347,8 +428,7 @@
     </a-entity>
 
 
-    <!-- Visitante: o rig é movido no teletransporte; a câmera anda no plano
-         horizontal (fly: false) e gira com o mouse. -->
+    <!-- Visitante -->
     <a-entity id="visitante" position="0 0 1" controle-maos>
       <a-entity id="camera" camera position="0 1.6 0"
                 look-controls="pointerLockEnabled: false; magicWindowTrackingEnabled: false"
@@ -362,10 +442,7 @@
 
   </a-scene>
 
-
-  <!-- ================================================================
-       INTERFACE HTML (fora do canvas): acessível por teclado e leitor de tela
-       ================================================================ -->
+  <!-- Interface -->
 
   <p class="so-leitor">
     A visita 3D é visual. O catálogo, no botão Catálogo ou na tecla C, apresenta todo o conteúdo em texto.
@@ -384,8 +461,7 @@
   <p id="dica" class="dica" aria-live="polite"></p>
   <div id="transicao" class="transicao" aria-hidden="true"></div>
 
-
-  <!-- Entrada (cena 1 do storyboard) -->
+  <!-- Entrada -->
   <dialog id="tela-entrada" class="tela-entrada" aria-labelledby="entrada-titulo">
     <div class="entrada">
       <h1 id="entrada-titulo">Museu Virtual Imersivo</h1>
@@ -409,9 +485,9 @@
             <small>Sem abertura de portas e sem escurecimento da tela. Indicado para quem sente desconforto com movimento.</small></span>
         </label>
         <label>
-          <input type="checkbox" id="pref-som" />
-          <span>Som de confirmação
-            <small>Bipe curto ao selecionar pontos e portas.</small></span>
+          <input type="checkbox" id="pref-musica" checked />
+          <span>Música ambiente
+            <small>Pode ser desligada a qualquer momento pelo botão Música.</small></span>
         </label>
         <label>
           <input type="checkbox" id="pref-texto-maior" />
@@ -424,8 +500,7 @@
     </div>
   </dialog>
 
-
-  <!-- Ajuda (cena 2 do storyboard) -->
+  <!-- Ajuda -->
   <dialog id="ajuda" aria-labelledby="ajuda-titulo">
     <div class="janela">
       <h2 id="ajuda-titulo">Como visitar</h2>
@@ -438,6 +513,7 @@
         <dt>Catálogo</dt>          <dd><kbd>C</kbd></dd>
         <dt>Ajuda</dt>             <dd><kbd>H</kbd></dd>
         <dt>Pausar</dt>            <dd><kbd>P</kbd></dd>
+        <dt>Música</dt>            <dd>Botão Música na barra superior</dd>
         <dt>Fechar janela</dt>     <dd><kbd>Esc</kbd></dd>
       </dl>
       <p>Na sala Lugar e práticas culturais o visitante permanece no centro e apenas gira a vista.</p>
@@ -447,8 +523,7 @@
     </div>
   </dialog>
 
-
-  <!-- Mapa de destinos (T02, T03) -->
+  <!-- Mapa -->
   <dialog id="mapa" aria-labelledby="mapa-titulo">
     <div class="janela">
       <h2 id="mapa-titulo">Mapa do museu</h2>
@@ -459,8 +534,7 @@
     </div>
   </dialog>
 
-
-  <!-- Ficha do ponto de interesse (T04) -->
+  <!-- Ficha -->
   <dialog id="ficha" class="ficha" aria-labelledby="ficha-titulo">
     <div class="ficha-topo">
       <button type="button" data-fechar>Fechar <kbd aria-hidden="true">Esc</kbd></button>
@@ -468,8 +542,7 @@
     <div id="ficha-conteudo"></div>
   </dialog>
 
-
-  <!-- Catálogo textual (RF07, T05) -->
+  <!-- Catálogo -->
   <dialog id="catalogo" class="catalogo" aria-labelledby="catalogo-titulo">
     <div class="catalogo-topo">
       <h2 id="catalogo-titulo">Catálogo do museu</h2>
@@ -482,28 +555,25 @@
       </nav>
       <div>
         <p class="catalogo-intro">
-          Conteúdo integral da visita 3D em formato de texto. Cada ponto apresenta contexto,
-          fonte, crédito, licença e indicação de original ou réplica.
+          Conteúdo da visita 3D em formato de texto, organizado por sala.
         </p>
         <div id="catalogo-salas"></div>
       </div>
     </div>
   </dialog>
 
-
-  <!-- Pausa (RF11) -->
+  <!-- Pausa -->
   <dialog id="pausa" aria-labelledby="pausa-titulo">
     <div class="janela">
       <h2 id="pausa-titulo">Visita pausada</h2>
-      <p>O áudio e os movimentos foram interrompidos.</p>
+      <p>A música e os movimentos foram interrompidos.</p>
       <div class="janela-acoes">
         <button class="botao-principal" type="button" data-fechar>Continuar a visita</button>
       </div>
     </div>
   </dialog>
 
-
-  <!-- Encerramento (cena 8 do storyboard, T06) -->
+  <!-- Encerramento -->
   <dialog id="encerramento" aria-labelledby="encerramento-titulo">
     <div class="janela">
       <h2 id="encerramento-titulo">Fim da visita</h2>
@@ -515,7 +585,8 @@
         <p>Projeto e desenvolvimento: Abel Maximo da Silva.</p>
         <p>Disciplina Aplicações e Experiências Imersivas, prof. Mykael Deolindo, 2026/2.</p>
         <p>A-Frame 1.7.0 (licença MIT). Fonte DejaVu Sans nos textos da cena.</p>
-        <p>Fontes, autorias e licenças do acervo: a definir pela curadoria.</p>
+        <p>Música ambiente: "Purpose Is Glorious", de Natalie Holt (trilha de Loki, Marvel Music).</p>
+        <p>Vídeo: "500 Anos em 25 Minutos: Toda a História do Brasil", canal Atlas das Eras (YouTube).</p>
       </section>
 
       <div class="janela-acoes">

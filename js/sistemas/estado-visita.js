@@ -1,11 +1,4 @@
-/* Sistema estado-visita
-   Guarda o estado compartilhado da visita:
-   - salas registradas e sala atual, com o teletransporte entre elas (T02, T03);
-   - preferências do visitante (troca de sala sem animação, som de confirmação);
-   - bloqueio dos controles de movimento enquanto uma janela está aberta.
-
-   Eventos emitidos na cena: sala-alterada, ficha-solicitada, controles-bloqueados.
-   As preferências ficam só na memória da página (RNF07: nenhum dado é gravado). */
+/* Estado da visita: sala atual, troca de sala e preferências. */
 
 AFRAME.registerSystem('estado-visita', {
   schema: {
@@ -23,8 +16,7 @@ AFRAME.registerSystem('estado-visita', {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     this.preferencias = {
-      trocaInstantanea: reduzMovimento,
-      somConfirmacao: false
+      trocaInstantanea: reduzMovimento
     };
 
     this.el.addEventListener('loaded', this.aoCarregarCena.bind(this));
@@ -40,7 +32,7 @@ AFRAME.registerSystem('estado-visita', {
     this.salas[id] = el;
   },
 
-  /* Teletransporte. opcoes.instantaneo dispensa o escurecimento da tela. */
+  /* Teletransporte */
   irPara: function (salaId, opcoes) {
     opcoes = opcoes || {};
     var self = this;
@@ -57,7 +49,6 @@ AFRAME.registerSystem('estado-visita', {
       return;
     }
 
-    // Escurece, troca e clareia: o visitante não vê a câmera saltar (RNF05).
     this.trocando = true;
     cortina.classList.add('ativa');
     setTimeout(function () {
@@ -71,7 +62,6 @@ AFRAME.registerSystem('estado-visita', {
     var anterior = this.salaAtual;
     var dados = MUSEU.salas[salaId];
 
-    // Só a sala de destino fica visível, o que reduz os objetos desenhados.
     Object.keys(this.salas).forEach(function (id) {
       this.salas[id].components['sala-museu'].definirAtiva(id === salaId);
     }, this);
@@ -99,12 +89,12 @@ AFRAME.registerSystem('estado-visita', {
     }
   },
 
-  /* Pedido de abertura da ficha de um POI (T04). A interface trata o evento. */
+  /* Abre a ficha de um ponto */
   abrirFicha: function (poiId, origem) {
     this.el.emit('ficha-solicitada', { poi: poiId, origem: origem || 'cena' });
   },
 
-  /* Impede que as teclas movam o visitante enquanto uma janela está aberta. */
+  /* Bloqueia o movimento com janela aberta */
   bloquearControles: function (bloquear) {
     this.controlesBloqueados = bloquear;
     if (this.camera) {

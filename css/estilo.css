@@ -1,15 +1,4 @@
-/* Estilo da interface HTML (fora do canvas 3D)
-   Paleta neutra de museu: grafite, branco gelo, cinza aço e amarelo de
-   sinalização, a mesma cor dos marcadores de POI na cena.
-
-   Contraste (WCAG 2.1 AA exige 4,5:1 para texto e 3:1 para bordas e foco):
-   branco #f3f3f0 sobre grafite #1e2124 ........ 14,55:1
-   cinza #b7bcc1 sobre grafite #1e2124 ......... 8,46:1
-   amarelo #f2c230 sobre grafite #1e2124 ....... 9,66:1
-   aço #8a9096 sobre grafite #1e2124 ........... 5,01:1
-   tinta #1e2124 sobre papel #fafaf7 ........... 15,47:1
-   cinza #4d5359 sobre papel #fafaf7 ........... 7,45:1
-   azul #1f4e79 sobre papel #fafaf7 ............ 8,28:1 */
+/* Estilo da interface */
 
 /* Tokens */
 :root {
@@ -108,7 +97,7 @@ button[hidden] { display: none; }
 @keyframes correr { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 .carregamento-alerta { max-width: 32rem; margin: 0 auto; color: var(--cinza); }
 
-/* Barra superior (HUD) */
+/* Barra superior */
 .barra {
   position: fixed; top: 0; left: 0; right: 0; z-index: 10;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -133,7 +122,7 @@ button[hidden] { display: none; }
 }
 #btn-voltar-atrio { border-color: var(--amarelo); }
 
-/* Dica que aparece ao passar o cursor sobre um ponto ou porta */
+/* Dica do cursor */
 .dica {
   position: fixed; left: 50%; bottom: 1.5rem; z-index: 9;
   transform: translateX(-50%);
@@ -200,11 +189,12 @@ dialog::backdrop { background: rgba(10, 12, 14, 0.6); }
 }
 .preferencias legend { padding: 0 0.4rem; font-weight: 700; }
 .preferencias label { display: flex; gap: 0.6rem; align-items: flex-start; margin-bottom: 0.6rem; cursor: pointer; }
+.preferencias label[hidden] { display: none; }
 .preferencias input { width: 1.2rem; height: 1.2rem; margin-top: 0.15rem; accent-color: var(--amarelo); flex: none; }
 .preferencias small { display: block; color: var(--cinza); font-size: 0.85rem; }
 .nota-privacidade { margin: 1rem 0 0; font-size: 0.85rem; color: var(--cinza); }
 
-/* Ajuda: lista de teclas */
+/* Ajuda */
 .teclas { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.25rem; margin: 0; }
 .teclas dt { color: var(--cinza); }
 .teclas dd { margin: 0; }
@@ -215,7 +205,7 @@ kbd {
   font-family: var(--fonte-texto); font-size: 0.85em; text-align: center;
 }
 
-/* Mapa de destinos */
+/* Mapa */
 .mapa-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .mapa-lista button {
   width: 100%; text-align: left;
@@ -226,7 +216,6 @@ kbd {
 .mapa-lista small { display: block; font-size: 0.85rem; color: var(--cinza); }
 
 /* Ficha */
-/* Painel fixo à direita; a sala continua visível à esquerda. */
 .ficha {
   margin: 0 0 0 auto;
   width: min(30rem, 100vw); max-width: 100vw;
@@ -251,7 +240,7 @@ kbd {
   font-family: var(--fonte-titulo);
   font-size: 1.85rem; font-weight: 700; line-height: 1.2;
 }
-.poi-apresentacao { font-size: 1.05rem; margin: 0 0 1.25rem; }
+.poi-descricao { font-size: 1.05rem; margin: 0 0 1.25rem; }
 .poi h3, .poi h4 {
   margin: 1.5rem 0 0.4rem;
   font-family: var(--fonte-titulo);
@@ -259,25 +248,13 @@ kbd {
 }
 .poi p { margin: 0 0 0.75rem; }
 
-.poi-imagem { margin: 0 0 1.25rem; }
-.poi-imagem img { display: block; width: 100%; height: auto; border: 1px solid var(--aco); }
-
-/* Conteúdo a preencher pela curadoria */
-.pendente { color: var(--cinza); font-style: italic; }
-
-.poi-dados { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; margin: 0; }
-.poi-dados dt { color: var(--cinza); }
-.poi-dados dd { margin: 0; }
-
-.poi-midia { margin-top: 1.5rem; padding-top: 0.25rem; border-top: 1px solid rgba(138, 144, 150, 0.45); }
-.poi-midia-botoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.poi-midia-status { min-height: 1.5em; margin-top: 0.6rem; color: var(--cinza); font-size: 0.9rem; }
-.poi-midia video { width: 100%; margin-top: 0.75rem; background: #000; }
-.poi-midia details { margin-top: 0.75rem; }
-.poi-midia summary { cursor: pointer; }
+.poi-video { margin-top: 1rem; }
+.poi-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; margin-bottom: 0.75rem; }
+.poi-video a { color: var(--amarelo); }
+.catalogo .poi-video a { color: var(--azul); }
+.poi-fonte { font-size: 0.9rem; color: var(--cinza); }
 
 /* Catálogo */
-/* Leitura longa: fundo claro e texto escuro. */
 .catalogo {
   width: 100vw; max-width: 100vw;
   height: 100dvh; max-height: 100dvh;
@@ -325,15 +302,14 @@ kbd {
   font-family: var(--fonte-titulo); font-size: 1.4rem; font-weight: 700;
 }
 .catalogo .poi h5 { margin: 1rem 0 0.3rem; font-family: var(--fonte-titulo); font-size: 1.05rem; }
-.catalogo .pendente, .catalogo .poi-dados dt, .catalogo .poi-midia-status { color: var(--cinza-escuro); }
-.catalogo .poi-midia { border-top-color: rgba(30, 33, 36, 0.2); }
+.catalogo .poi-fonte { color: var(--cinza-escuro); }
 
 /* Encerramento */
 .creditos { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(138, 144, 150, 0.45); font-size: 0.9rem; color: var(--cinza); }
 .creditos h3 { margin: 0 0 0.5rem; font-family: var(--fonte-titulo); font-size: 1.05rem; color: var(--branco); }
 .creditos p { margin: 0 0 0.35rem; }
 
-/* Contador de FPS (componente medidor-desempenho) */
+/* Contador de FPS */
 .medidor {
   position: fixed; left: 0.75rem; bottom: 0.75rem; z-index: 11;
   margin: 0; padding: 0.3rem 0.6rem;

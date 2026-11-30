@@ -1,9 +1,4 @@
-/* Componente controle-maos (fica no rig "visitante")
-   Sessão WebXR opcional com óculos (RF12):
-   - laser em cada mão (laser-controls); o gatilho funciona como o clique;
-   - sem controles, liga o cursor por olhar: olhar fixo por 1,5 s seleciona;
-   - analógico para os lados gira a vista em passos de 30°.
-   Fora do modo VR nada disso aparece. */
+/* Seleção e giro com controles de mão ou olhar no modo VR. */
 
 AFRAME.registerComponent('controle-maos', {
   schema: {
@@ -25,7 +20,7 @@ AFRAME.registerComponent('controle-maos', {
       return mao;
     }, this);
 
-    // Cursor por olhar: anel no centro da visão, desligado por padrão
+    // Cursor por olhar
     this.cursorOlhar = document.createElement('a-entity');
     this.cursorOlhar.setAttribute('id', 'cursor-olhar');
     this.cursorOlhar.setAttribute('position', '0 0 -1');
@@ -40,7 +35,6 @@ AFRAME.registerComponent('controle-maos', {
       'property: scale; startEvents: mouseleave; to: 1 1 1; dur: 200');
     document.getElementById('camera').appendChild(this.cursorOlhar);
 
-    // Cursor fica amarelo sobre algo clicável
     this.cursorOlhar.addEventListener('mouseenter', function (e) {
       e.target.setAttribute('material', 'color', '#f2c230');
     });
@@ -72,7 +66,7 @@ AFRAME.registerComponent('controle-maos', {
     document.getElementById('cursor-mouse').setAttribute('raycaster', 'enabled', !emVR);
   },
 
-  /* Gira 30° e só libera outro giro quando o analógico volta ao centro. */
+  /* Giro pelo analógico */
   aoGirar: function (evento) {
     var x = evento.detail.x;
     if (Math.abs(x) < 0.3) { this.giroLiberado = true; return; }

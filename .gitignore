@@ -10,3 +10,6 @@ desktop.ini
 # Dependências e temporários
 node_modules/
 *.log
+
+# Música protegida por direitos autorais (uso somente local)
+audio/

@@ -1,13 +1,9 @@
-/* Componente pulsar
-   Faz a entidade aumentar e diminuir de escala de forma contínua e suave.
-   Usado no anel dos marcadores de POI para indicar que são clicáveis.
-   Fica parado quando o visitante pede menos movimento (preferência da
-   entrada ou prefers-reduced-motion do sistema operacional). */
+/* Pulsação suave de escala. */
 
 AFRAME.registerComponent('pulsar', {
   schema: {
-    amplitude: { default: 0.15 }, // variação de escala (0.15 = até 15% maior)
-    periodo: { default: 1600 }    // duração de um ciclo, em ms
+    amplitude: { default: 0.15 },
+    periodo: { default: 1600 } // ms
   },
 
   init: function () {

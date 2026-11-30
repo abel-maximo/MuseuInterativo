@@ -1,12 +1,4 @@
-/* Componente sala-museu
-   Representa um ambiente do museu (A0 a A3).
-   - Registra a sala no sistema estado-visita.
-   - Com construir: true, monta piso, teto, paredes e rodapés com primitivas.
-     A parede do fundo recebe a cor de destaque da sala, para orientar o visitante.
-   - Mostra ou esconde a sala: só a sala atual fica visível e clicável.
-
-   Uso: <a-entity sala-museu="id: arquitetura; corFundo: #7f93a6" position="-40 0 0">
-   Coordenadas locais: x de -7 a 7, z de -10 (fundo) a 2 (frente), altura 4,5 m. */
+/* Monta piso, teto e paredes da sala e controla sua visibilidade. */
 
 AFRAME.registerComponent('sala-museu', {
   schema: {
@@ -73,7 +65,7 @@ AFRAME.registerComponent('sala-museu', {
     this.el.insertBefore(estrutura, this.el.firstChild);
   },
 
-  /* Chamado pelo sistema estado-visita na troca de sala. */
+  /* Mostra ou esconde a sala */
   definirAtiva: function (ativa) {
     this.el.object3D.visible = ativa;
 

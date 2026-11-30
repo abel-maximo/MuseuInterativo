@@ -1,13 +1,10 @@
-/* Interface: telas, barra de controles e atalhos
-   Liga o HTML fora do canvas à cena 3D: carregamento e falhas (RF10),
-   entrada e preferências (T01), ajuda, mapa, pausa e encerramento
-   (RF11, T02, T03, T06), barra superior e atalhos M, C, H, P e Esc. */
+/* Telas, barra de controles e atalhos de teclado. */
 
 var MUSEU = window.MUSEU = window.MUSEU || {};
 MUSEU.interface = MUSEU.interface || {};
 
 (function () {
-  var cena, estado, audio;
+  var cena, estado;
   var visitaIniciada = false;
   var tem3D = true;
   var ajudaJaMostrada = false;
@@ -21,7 +18,6 @@ MUSEU.interface = MUSEU.interface || {};
   }
 
   /* Diálogos */
-  // Abre um <dialog> como janela modal e devolve o foco a quem a abriu.
   MUSEU.interface.abrirDialogo = function (janela) {
     if (janela.open) { return; }
     var origem = document.activeElement;
@@ -35,7 +31,6 @@ MUSEU.interface = MUSEU.interface || {};
     });
   };
 
-  // Com qualquer janela aberta, WASD e mouse não movem o visitante.
   function atualizarBloqueio () {
     if (!estado) { return; }
     var algumaAberta = document.querySelector('dialog[open]') !== null;
@@ -76,13 +71,12 @@ MUSEU.interface = MUSEU.interface || {};
     var instantanea = $('pref-troca-instantanea').checked;
     if (estado) {
       estado.preferencias.trocaInstantanea = instantanea;
-      estado.preferencias.somConfirmacao = $('pref-som').checked;
     }
     document.documentElement.classList.toggle('texto-maior', $('pref-texto-maior').checked);
+    MUSEU.musica.definirLigada($('pref-musica').checked);
   }
 
   /* Mapa de destinos */
-  // Lista as salas; a atual fica marcada como "você está aqui".
   function preencherListaSalas (lista, aoEscolher) {
     lista.textContent = '';
     MUSEU.ordemSalas.forEach(function (salaId) {
@@ -123,18 +117,19 @@ MUSEU.interface = MUSEU.interface || {};
 
   /* Pausa e encerramento */
   function pausar () {
-    if (audio) { audio.parar(); }
     cena.pause();
+    MUSEU.musica.suspender('pausa');
     MUSEU.interface.abrirDialogo($('pausa'));
   }
 
   function encerrar () {
     fecharTodas();
-    if (audio) { audio.parar(); }
     cena.pause();
+    MUSEU.musica.suspender('encerramento');
     preencherListaSalas($('encerramento-mapa'), function (salaId) {
       $('encerramento').close();
       cena.play();
+      MUSEU.musica.retomar('encerramento');
       estado.irPara(salaId);
     });
     MUSEU.interface.abrirDialogo($('encerramento'));
@@ -143,6 +138,7 @@ MUSEU.interface = MUSEU.interface || {};
   function recomecar () {
     $('encerramento').close();
     cena.play();
+    MUSEU.musica.retomar('encerramento');
     visitaIniciada = false;
     $('barra').hidden = true;
     estado.irPara('atrio', { instantaneo: true });
@@ -206,7 +202,6 @@ MUSEU.interface = MUSEU.interface || {};
 
   function aoCarregarCena () {
     estado = cena.systems['estado-visita'];
-    audio = cena.systems['audio-museu'];
     clearTimeout(MUSEU.interface.esperaCarregamento);
 
     $('carregamento').hidden = true;
@@ -234,7 +229,7 @@ MUSEU.interface = MUSEU.interface || {};
     });
     $('tela-entrada').addEventListener('cancel', function (e) { e.preventDefault(); });
 
-    // Catálogo: "Voltar à visita 3D" (ou ao início, sem 3D)
+    // Catálogo
     $('btn-catalogo-voltar').addEventListener('click', function () {
       $('catalogo').close();
       if (tem3D && !estado) { $('carregamento').hidden = false; return; }
@@ -243,7 +238,6 @@ MUSEU.interface = MUSEU.interface || {};
       }
     });
     $('catalogo').addEventListener('cancel', function (e) {
-      // Esc no catálogo antes da visita começar volta para a entrada
       if (!visitaIniciada) { e.preventDefault(); $('btn-catalogo-voltar').click(); }
     });
 
@@ -255,21 +249,22 @@ MUSEU.interface = MUSEU.interface || {};
     $('btn-pausar').addEventListener('click', pausar);
     $('btn-encerrar').addEventListener('click', encerrar);
 
-    // Pausa: fechar a janela (botão ou Esc) retoma a visita
-    $('pausa').addEventListener('close', function () { cena.play(); });
+    // Pausa
+    $('pausa').addEventListener('close', function () { cena.play(); MUSEU.musica.retomar('pausa'); });
+    $('btn-musica').addEventListener('click', MUSEU.musica.alternar);
 
     // Encerramento
     $('encerramento').addEventListener('cancel', function (e) { e.preventDefault(); });
     $('btn-recomecar').addEventListener('click', recomecar);
 
-    // Botões genéricos "Fechar"
+    // Botões Fechar
     document.querySelectorAll('[data-fechar]').forEach(function (botao) {
       botao.addEventListener('click', function () { botao.closest('dialog').close(); });
     });
 
     window.addEventListener('keydown', aoTeclar);
 
-    // Sem WebGL não há visita 3D, mas o catálogo continua funcionando.
+    // Sem WebGL, apenas o catálogo
     if (!webglDisponivel()) {
       mostrarFalha3D('Este navegador não abriu a visita 3D (WebGL indisponível). Use o catálogo, que apresenta o mesmo conteúdo.');
       return;
@@ -277,7 +272,7 @@ MUSEU.interface = MUSEU.interface || {};
 
     if (cena.hasLoaded) { aoCarregarCena(); } else { cena.addEventListener('loaded', aoCarregarCena); }
 
-    // Se demorar demais, avisa e oferece o catálogo (RF10).
+    // Aviso de carregamento demorado
     MUSEU.interface.esperaCarregamento = setTimeout(function () {
       var alerta = $('carregamento-alerta');
       alerta.hidden = false;

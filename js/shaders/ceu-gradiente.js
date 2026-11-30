@@ -1,8 +1,3 @@
-/* Shader ceu-gradiente
-   Gradiente vertical para a esfera invertida que representa o panorama
-   360° da sala Lugar e práticas culturais (P08). Não usa imagem.
-   Uso: material="shader: ceu-gradiente; corTopo: #...; corHorizonte: #...; side: back" */
-
 AFRAME.registerShader('ceu-gradiente', {
   schema: {
     corTopo: { type: 'color', is: 'uniform', default: '#6d8aa3' },

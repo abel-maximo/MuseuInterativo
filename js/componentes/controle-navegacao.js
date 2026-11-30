@@ -1,8 +1,4 @@
-/* Componente controle-navegacao (fica na câmera)
-   Complementa wasd-controls (andar, com fly: false) e look-controls (girar):
-   1. mantém o visitante dentro dos limites da sala atual;
-   2. desliga o andar na sala com observador fixo (panorama);
-   3. gira a vista em passos de 30° com Q e E, para quem não usa mouse. */
+/* Mantém o visitante dentro da sala, bloqueia o andar no panorama e gira a vista com Q e E. */
 
 AFRAME.registerComponent('controle-navegacao', {
   schema: {
@@ -42,7 +38,7 @@ AFRAME.registerComponent('controle-navegacao', {
     rig.rotation.y += THREE.MathUtils.degToRad(this.data.passoGiro * sentido);
   },
 
-  /* A cada quadro, devolve o visitante para dentro dos limites da sala. */
+  /* Limites da sala */
   tick: function () {
     var sala = MUSEU.salas[this.estado.salaAtual];
     if (!sala) { return; }

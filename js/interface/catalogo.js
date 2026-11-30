@@ -1,6 +1,4 @@
-/* Interface: catálogo textual (RF07, T05)
-   Apresenta todo o acervo em texto, por sala, sem depender do 3D:
-   atende leitor de tela, navegação só por teclado e navegadores sem WebGL. */
+/* Catálogo em texto com o conteúdo de todas as salas. */
 
 var MUSEU = window.MUSEU = window.MUSEU || {};
 MUSEU.interface = MUSEU.interface || {};
@@ -38,7 +36,6 @@ MUSEU.interface = MUSEU.interface || {};
       descricao.textContent = sala.descricao;
       secao.appendChild(descricao);
 
-      // Leva direto para a sala na visita 3D (só se o 3D estiver disponível)
       var ir = document.createElement('button');
       ir.type = 'button';
       ir.className = 'catalogo-ir';
@@ -54,7 +51,7 @@ MUSEU.interface = MUSEU.interface || {};
     });
   }
 
-  /* Links do índice: rola dentro do diálogo sem mudar o endereço da página. */
+  /* Links do índice */
   function ligarIndice () {
     var indice = document.getElementById('catalogo-indice-lista');
     indice.addEventListener('click', function (evento) {

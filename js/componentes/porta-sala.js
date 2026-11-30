@@ -1,10 +1,4 @@
-/* Componente porta-sala (portal entre ambientes)
-   Faz de uma porta, botão 3D ou linha do mapa uma passagem para outra sala.
-   No clique, a folha gira na dobradiça (.dobradica), a tela escurece e o
-   sistema estado-visita leva o visitante à sala de destino (T02, T03).
-   Sem dobradiça, ou com "trocar de sala sem animação", a troca é direta.
-
-   Uso: <a-entity porta-sala="destino: arquitetura"> ... </a-entity> */
+/* Leva o visitante para outra sala ao clicar na porta ou no botão. */
 
 AFRAME.registerComponent('porta-sala', {
   schema: {
@@ -15,7 +9,6 @@ AFRAME.registerComponent('porta-sala', {
 
   init: function () {
     this.estado = this.el.sceneEl.systems['estado-visita'];
-    this.audio = this.el.sceneEl.systems['audio-museu'];
     this.dobradica = this.el.querySelector('.dobradica');
     this.abrindo = false;
 
@@ -47,7 +40,7 @@ AFRAME.registerComponent('porta-sala', {
     this.el.sceneEl.emit('porta-sem-foco', { destino: this.data.destino });
   },
 
-  /* Clareia as partes clicáveis enquanto o cursor está sobre elas. */
+  /* Destaque ao passar o cursor */
   definirDestaque: function (intensidade) {
     var alvos = this.el.querySelectorAll('.clicavel, .clicavel-inativo');
     for (var i = 0; i < alvos.length; i++) {
@@ -60,7 +53,6 @@ AFRAME.registerComponent('porta-sala', {
 
   aoClicar: function () {
     if (this.abrindo) { return; }
-    this.audio.bipConfirmacao();
     this.definirDestaque(0);
 
     if (!this.dobradica || this.estado.preferencias.trocaInstantanea) {
@@ -82,7 +74,6 @@ AFRAME.registerComponent('porta-sala', {
       self.dobradica.removeEventListener('animationcomplete__abrir', aoAbrir);
       self.estado.irPara(self.data.destino);
 
-      // Fecha a porta enquanto a tela está escura.
       setTimeout(function () {
         self.dobradica.removeAttribute('animation__abrir');
         self.dobradica.object3D.rotation.set(0, 0, 0);

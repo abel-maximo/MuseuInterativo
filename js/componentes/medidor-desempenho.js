@@ -1,11 +1,8 @@
-/* Componente medidor-desempenho (fica na a-scene)
-   Exibe um contador de FPS no canto inferior esquerdo da tela.
-   O contador é informativo: o projeto não adota meta numérica de FPS.
-   No console, MUSEU.metricas() retorna FPS, draw calls, triângulos e sala atual. */
+/* Contador de FPS na tela. */
 
 AFRAME.registerComponent('medidor-desempenho', {
   schema: {
-    intervalo: { default: 500 } // ms entre atualizações
+    intervalo: { default: 500 } // ms
   },
 
   init: function () {
